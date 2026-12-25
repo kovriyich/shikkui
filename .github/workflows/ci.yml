@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -13,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  lint-and-unit:
-    runs-on: ubuntu-latest
+  macos-ci:
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -26,10 +27,11 @@ jobs:
         with:
           version: v2.16.0
 
-      - name: go vet & race unit tests
+      - name: go vet, unit tests & sandboxed macOS integration tests
         run: |
           go vet ./...
           go test -race ./...
+          go test -race -tags=integration ./tests/integration/...
 
       - name: License hygiene gate (MIT / Apache-2.0 Go deps only)
         run: |
@@ -37,23 +39,23 @@ jobs:
 
       - name: Lint GitHub workflows (actionlint + shellcheck) & YAML/JSON manifests
         run: |
+          set -euo pipefail
           GOTOOLCHAIN=auto go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
-          sudo apt-get update -qq && sudo apt-get install -y -qq yamllint
+          command -v yamllint >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install yamllint
           yamllint -d "{extends: relaxed, rules: {line-length: disable}}" upstream/parity-matrix.yaml .github/ .goreleaser.yaml
           jq empty upstream/lock.json default/compat-matrix.json
-          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -r shellcheck
+          find . -name '*.sh' -not -path './.git/*' -exec shellcheck {} +
 
-  macos-integration:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, macos-26]
-    runs-on: ${{ matrix.os }}
+  macos-26-integration:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Sandboxed macOS integration tests (install, drift, defaults round-trip, uninstall --restore)
+      - name: Go unit & sandboxed macOS integration tests (macos-26)
         run: |
+          go test -race ./...
           go test -race -tags=integration ./tests/integration/...

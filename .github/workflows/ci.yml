@@ -41,7 +41,13 @@ jobs:
         run: |
           set -euo pipefail
           GOTOOLCHAIN=auto go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
-          command -v yamllint >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install yamllint
+          missing=()
+          for tool in yamllint shellcheck jq; do
+            command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+          done
+          if ((${#missing[@]} > 0)); then
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install "${missing[@]}"
+          fi
           yamllint -d "{extends: relaxed, rules: {line-length: disable}}" upstream/parity-matrix.yaml .github/ .goreleaser.yaml
           jq empty upstream/lock.json default/compat-matrix.json
           find . -name '*.sh' -not -path './.git/*' -exec shellcheck {} +

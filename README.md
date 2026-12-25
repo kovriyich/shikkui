@@ -1,6 +1,6 @@
 # shikkui
 
-`shikkui` is an omakase, keyboard-first macOS desktop inspired by [Omarchy](https://github.com/omacom/omarchy). It brings Omarchy's aesthetics, 24 live themes, single-menu workflow, tiling, and calm speed natively to macOS — with System Integrity Protection on and no Linux VM.
+`shikkui` is an omakase, keyboard-first macOS desktop inspired by [Omarchy](https://github.com/omacom/omarchy). It brings Omarchy's aesthetics, live themes, single-menu workflow, tiling, and calm speed natively to macOS — with System Integrity Protection on and no Linux VM.
 
 You love how Omarchy feels, but you stay on a Mac for work MDM, Xcode, battery life, or native apps. Stitching together a tiling window manager, a status bar, a launcher, and fifteen config files by hand turns into fragile weekend maintenance that drifts away from Omarchy every month. `shikkui` brings the best native macOS tools together under one coherent finish — the way traditional *shikkui* lime plaster turns separate walls into one quiet surface.
 
@@ -27,8 +27,7 @@ Read the manual to see how `shikkui` thinks, how it feels to use, and where macO
 
 ## For Contributors
 
-- [Parity matrix vs. omacom/omarchy v4.6.3](docs/parity-matrix.md)
-- [Architecture Decision Records](docs/decisions/001-formula-over-cask.md) ([001](docs/decisions/001-formula-over-cask.md), [002](docs/decisions/002-zero-tcc-v01.md), [003](docs/decisions/003-orchestrate-dont-fork.md), [004](docs/decisions/004-baseline-v463-and-milestones.md))
+- [Parity matrix vs. Omarchy](docs/parity-matrix.md)
 - [Contributing & AI policy](CONTRIBUTING.md)
 - [Agent & session guide](AGENTS.md)
 - [Third-party licenses & notices](THIRD_PARTY_NOTICES.md)

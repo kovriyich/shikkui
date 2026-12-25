@@ -137,7 +137,7 @@ jobs:
           FORCE_REOPEN: ${{ inputs.force_reopen }}
         run: |
           # Always prefixes Tier-2 issues with `(parity) ` and Tier-3 RC/major issues with `(rfc) `,
-          # matching issue-gate.yml's exact regex, and routes post-v4.6.3 items to the v1.1.0 milestone.
+          # matching issue-gate.yml's exact regex, and routes post-baseline items to the v1.1.0 milestone.
           go run ./cmd/shikkui-sync triage \
             --brief "upstream/briefs/${TAG}/port-brief.json" \
             --pr "${PR_NUM}" \

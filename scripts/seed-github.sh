@@ -142,9 +142,9 @@ ensure_label "adapter:cli"      "bfdadc" "CLI, shell stack, and utilities adapte
 
 # --- 2. Milestones (4) ---
 ensure_milestone "v0.1.0" "Core MVP: zero-TCC Homebrew Formula, 24 Omarchy themes, AeroSpace + StableBar + Vicinae, safe snapshot/rollback/uninstall, Tier-1 sync."
-ensure_milestone "v0.5.0" "Full Workflow Parity against Omarchy v4.6.3: OmniWM + Rift, CapsLock 3-mod Super, WebApps, Local AI + Omavoice, fallbacks, Tier-2 sync."
+ensure_milestone "v0.5.0" "Full Workflow Parity against the pinned Omarchy baseline: OmniWM + Rift, CapsLock 3-mod Super, WebApps, Local AI + Omavoice, fallbacks, Tier-2 sync."
 ensure_milestone "v1.0.0" "GA & Polish: migrations engine, optional signed ShikkuiHelpers.app + notarized Cask, TCC wizard, multi-monitor/non-US QA, public launch."
-ensure_milestone "v1.1.0" "First Post-GA Omarchy Baseline Bump & Deferred Sync Queue (post-v4.6.3 upstream releases)."
+ensure_milestone "v1.1.0" "First Post-GA Omarchy Baseline Bump & Deferred Sync Queue (post-baseline upstream releases)."
 
 # --- 3. Roadmap Issues (22 total: 9 in v0.1.0, 8 in v0.5.0, 5 in v1.0.0) ---
 
@@ -166,7 +166,7 @@ Build the longest-prefix \`shikkui\` CLI router and 3-tier path resolver (\`pkgs
 - Unit tests cover prefix matching, XDG env overrides, and Homebrew \`pkgshare\` discovery.
 
 ## References
-- \`AGENTS.md\`, \`docs/decisions/002-zero-tcc-v01.md\`"
+- \`AGENTS.md\`, \`manual/03-macos-boundaries.md\`"
 
 ensure_issue "v0.1.0" "roadmap,enhancement,adapter:cli" \
   "(feat-req) Implement pre-flight snapshot, 3-way SHA-256 drift, rollback, and uninstall --restore" \
@@ -190,7 +190,7 @@ Guarantee zero silent clobbering and 100% reversible installation on real Macs.
 ensure_issue "v0.1.0" "roadmap,upstream-sync,adapter:theme" \
   "(parity) Implement 24-theme colors.toml compiler, INSTALLED_THEME_DENIED filter, and live retint targets" \
   "## Goal
-Compile all 24 official Omarchy v4.6.3 \`colors.toml\` + \`shell.toml\` themes and live-retheme core macOS apps without restarts.
+Compile all official Omarchy \`colors.toml\` + \`shell.toml\` themes from the pinned baseline and live-retheme core macOS apps without restarts.
 
 ## Scope
 - \`internal/adapters/theme/\`, \`default/themes/\`, \`default/themed/\`, \`default/themed-macos/\`
@@ -223,7 +223,7 @@ Deliver the public-AX, SIP-on baseline window manager adapter supporting macOS 1
 - Verified on macOS 15 or 26+ with unit tests for config rendering and health checks.
 
 ## References
-- \`docs/decisions/003-orchestrate-dont-fork.md\`, \`default/compat-matrix.json\`"
+- \`AGENTS.md\`, \`default/compat-matrix.json\`"
 
 ensure_issue "v0.1.0" "roadmap,adapter-proposal,adapter:bar" \
   "(adapter) Implement StableBar preset and atomic JSON theme adapter" \
@@ -242,12 +242,12 @@ Deliver the native Swift status bar integration using \`StableBar\` with zero sh
 - Gracefully handles \`StableBar\` Labs features (\`Coding agents\`, \`Contextual HUD\`) when disabled.
 
 ## References
-- \`docs/decisions/003-orchestrate-dont-fork.md\`, \`default/compat-matrix.json\`"
+- \`AGENTS.md\`, \`default/compat-matrix.json\`"
 
 ensure_issue "v0.1.0" "roadmap,adapter-proposal,adapter:launcher" \
   "(adapter) Implement Vicinae omarchy-menu.jsonc extension and launcher adapter" \
   "## Goal
-Project Omarchy v4.6.3's declarative \`omarchy-menu.jsonc\` tree, pickers, and clipboard into \`Vicinae\`.
+Project Omarchy's declarative \`omarchy-menu.jsonc\` tree, pickers, and clipboard into \`Vicinae\`.
 
 ## Scope
 - \`internal/adapters/launcher/vicinae.go\`, \`extensions/vicinae-shikkui-menu/\`, \`default/omarchy/omarchy-menu.jsonc\`, \`default/themed-macos/vicinae.toml.tpl\`
@@ -299,7 +299,7 @@ Provide actionable macOS diagnostics and safe, non-destructive upgrades with com
 - 12h \`LaunchAgent\` uses GitHub API \`If-None-Match\` ETag and writes \`update-available.json\` without silent installs.
 
 ## References
-- \`docs/decisions/001-formula-over-cask.md\`, \`manual/05-roadmap-and-versioning.md\`"
+- \`AGENTS.md\`, \`manual/05-roadmap-and-versioning.md\`"
 
 ensure_issue "v0.1.0" "roadmap,upstream-sync,adapter:theme" \
   "(parity) Implement shikkui-sync Tier-1 classifier, theme sync, and security verifier" \
@@ -318,7 +318,7 @@ Make \`.github/workflows/upstream-sync.yml\` operational for zero-touch theme, t
 - Unit tests cover classifier regressions (nested \`shell/plugins/{panels,services}/\`, USB4 \`docks\` false-positive, deleted migrations) and denylist stripping.
 
 ## References
-- \`upstream/parity-matrix.yaml\`, \`docs/decisions/004-baseline-v463-and-milestones.md\`"
+- \`upstream/parity-matrix.yaml\`, \`upstream/lock.json\`, \`manual/04-staying-in-sync.md\`"
 
 # v0.5.0 (8 issues)
 ensure_issue "v0.5.0" "roadmap,adapter-proposal,adapter:wm" \
@@ -338,12 +338,12 @@ Add first-class \`OmniWM\` support as the recommended macOS 26+ Apple Silicon WM
 - Verified on real macOS 26+ Apple Silicon hardware.
 
 ## References
-- \`docs/decisions/003-orchestrate-dont-fork.md\`, \`default/compat-matrix.json\`"
+- \`AGENTS.md\`, \`default/compat-matrix.json\`"
 
 ensure_issue "v0.5.0" "roadmap,adapter-proposal,adapter:wm" \
   "(adapter) Implement Rift 3-mode window manager adapter (dwindle, floating, scrolling)" \
   "## Goal
-Add \`acsandmann/tap/rift\` adapter delivering full Omarchy v4.6 3-mode workspace cycling (\`Super+L\`) and per-display 1–10 workspaces on macOS 14–27.
+Add \`acsandmann/tap/rift\` adapter delivering full Omarchy 3-mode workspace cycling (\`Super+L\`) and per-display 1–10 workspaces on macOS 14–27.
 
 ## Scope
 - \`internal/adapters/wm/rift.go\`, \`default/wm/rift.toml\`
@@ -453,7 +453,7 @@ Provide lightweight, zero-Qt and Intel/macOS-13 compatible fallback adapters for
 - Verified on macOS with \`shikkui setup bar sketchybar\` and \`shikkui setup launcher tui\`.
 
 ## References
-- \`docs/decisions/003-orchestrate-dont-fork.md\`, \`THIRD_PARTY_NOTICES.md\`"
+- \`AGENTS.md\`, \`THIRD_PARTY_NOTICES.md\`"
 
 ensure_issue "v0.5.0" "roadmap,upstream-sync,adapter:cli" \
   "(parity) Implement shikkui-sync Tier-2 triage, port-brief.json generator, and scaffold-port" \
@@ -467,12 +467,12 @@ Complete automated Tier-2 issue upserting, machine-readable \`port-brief.json\` 
 - \`(parity) Implement shikkui-sync Tier-1 classifier, theme sync, and security verifier\`
 
 ## Definition of Done
-- \`triage\` upserts deduplicated \`(parity) \` / \`(rfc) \` issues by \`shikkui-sync-id\`, respects closed \`wontfix\`/\`non-goal\`, folds patch waves into digests, and routes post-v4.6.3 items to \`v1.1.0\`.
+- \`triage\` upserts deduplicated \`(parity) \` / \`(rfc) \` issues by \`shikkui-sync-id\`, respects closed \`wontfix\`/\`non-goal\`, folds patch waves into digests, and routes post-baseline items to \`v1.1.0\`.
 - \`scaffold-port --require-committed-brief --enforce-pr-contract\` emits allowed adapter scope, lowercase \`>=7\`-char title, and full PR template body.
 - Unit tests verify anti-spam cap (\`<=1\` umbrella + \`<=6\` subsystem issues) and dedup idempotency.
 
 ## References
-- \`.github/workflows/upstream-sync.yml\`, \`.github/workflows/port-draft.yml\`, \`docs/decisions/004-baseline-v463-and-milestones.md\`"
+- \`.github/workflows/upstream-sync.yml\`, \`.github/workflows/port-draft.yml\`, \`manual/04-staying-in-sync.md\`"
 
 # v1.0.0 (5 issues)
 ensure_issue "v1.0.0" "roadmap,enhancement,adapter:cli" \
@@ -511,7 +511,7 @@ Add optional Developer ID-signed and Apple-notarized Swift micro-helpers (\`<2,0
 - TCC grants survive a real \`vN -> vN+1\` Cask upgrade without re-prompting.
 
 ## References
-- \`docs/decisions/001-formula-over-cask.md\`, \`docs/decisions/002-zero-tcc-v01.md\`"
+- \`AGENTS.md\`, \`manual/03-macos-boundaries.md\`, \`manual/05-roadmap-and-versioning.md\`"
 
 ensure_issue "v1.0.0" "roadmap,enhancement,adapter:cli" \
   "(feat-req) Implement interactive TCC onboarding wizard with macOS 27.3+ pane awareness" \
@@ -530,7 +530,7 @@ Replace guesswork around macOS Privacy toggles with a transparent, version-aware
 - Verified end-to-end on macOS 15 and macOS 26+.
 
 ## References
-- \`AGENTS.md\`, \`docs/decisions/002-zero-tcc-v01.md\`"
+- \`AGENTS.md\`, \`manual/03-macos-boundaries.md\`"
 
 ensure_issue "v1.0.0" "roadmap,enhancement,adapter:cli" \
   "(feat-req) Build multi-monitor, notch, non-US keyboard QA suite and openai/tart smoke checklist" \
@@ -555,20 +555,20 @@ Certify real-world Apple Silicon desktop ergonomics before tagging \`v1.0.0\`.
 ensure_issue "v1.0.0" "roadmap,enhancement,adapter:cli" \
   "(feat-req) Complete v1.0.0 GA release polish and public launch checklist" \
   "## Goal
-Finalize documentation, parity verification against Omarchy \`v4.6.3\`, and community launch readiness for \`v1.0.0\`.
+Finalize documentation, parity verification against the pinned Omarchy baseline, and community launch readiness for \`v1.0.0\`.
 
 ## Scope
-- \`README.md\`, \`docs/\`, \`upstream/lock.json\`
+- \`README.md\`, \`manual/\`, \`docs/\`, \`upstream/lock.json\`
 
 ## Depends on
 - \`(feat-req) Build multi-monitor, notch, non-US keyboard QA suite and openai/tart smoke checklist\`
 
 ## Definition of Done
 - All \`v0.1.0\`, \`v0.5.0\`, and \`v1.0.0\` milestone issues closed with green CI on \`macos-15\` and \`macos-26\`.
-- \`docs/parity-matrix.md\` regenerated against \`omacom/omarchy v4.6.3\` with verified hardware screenshot in \`docs/assets/desktop.png\`.
+- \`docs/parity-matrix.md\` regenerated against the pinned baseline in \`upstream/lock.json\` with verified hardware screenshot in \`docs/assets/desktop.png\`.
 - \`v1.0.0\` tag published via \`release.yml\`, verified with fresh \`brew install kovriyich/tap/shikkui\`, and ready to unfreeze \`v1.1.0\` upstream bump.
 
 ## References
-- \`manual/05-roadmap-and-versioning.md\`, \`docs/decisions/004-baseline-v463-and-milestones.md\`"
+- \`manual/05-roadmap-and-versioning.md\`, \`upstream/lock.json\`"
 
 printf 'Done seeding %s (dry_run=%s).\n' "$REPO" "$DRY_RUN"

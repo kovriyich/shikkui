@@ -10,7 +10,7 @@ Because macOS window managers have real tradeoffs across OS versions, `shikkui` 
 
 - **AeroSpace** uses public Accessibility APIs only — steady across macOS 15, 26, and 27.
 - **OmniWM** brings dwindle and Niri-style scrolling with native borders on macOS 26+ Apple Silicon.
-- **Rift** covers all three Omarchy v4.6 modes (dwindle, floating, and scrolling) with per-display workspaces across macOS 14–27.
+- **Rift** covers all three Omarchy layout modes (dwindle, floating, and scrolling) with per-display workspaces across macOS 14–27.
 
 Active windows carry a crisp theme-colored border (via OmniWM's native borders or JankyBorders), so you always know where focus sits at a glance.
 
@@ -35,9 +35,9 @@ On Linux, `Super` owns the desktop. On macOS, `Cmd` already owns `Cmd+C`, `Cmd+V
 - **Default (zero root, MDM-safe):** `Right-Cmd` acts as `Super` via `skhd.zig`. Left `Cmd` and `Option` stay completely untouched.
 - **Optional power profile:** `CapsLock` becomes a 3-modifier `Super` (`Ctrl+Alt+Cmd`, tapping `Esc` when pressed alone) via Kanata or Karabiner-Elements, leaving `Shift` free for `Super+Shift` app hotkeys.
 
-## Twenty-four themes, switched in one beat
+## Live themes, switched in one beat
 
-Pick any of the 24 official Omarchy themes — Tokyo Night, Catppuccin, Catppuccin Latte, Gruvbox, Nord, Lumon, Everforest, Matte Black, Starship, and the rest — or install a community theme from Git. Ghostty, Neovim, `tmux`, `btop`, StableBar, window borders, Vicinae, Chrome/Brave, your wallpaper, and macOS Light/Dark mode all shift together.
+Pick any of Omarchy's official themes — Tokyo Night, Catppuccin, Catppuccin Latte, Gruvbox, Nord, Lumon, Everforest, Matte Black, Starship, and the rest — or install a community theme from Git. Ghostty, Neovim, `tmux`, `btop`, StableBar, window borders, Vicinae, Chrome/Brave, your wallpaper, and macOS Light/Dark mode all shift together.
 
 ## Local AI and voice on Apple Silicon
 

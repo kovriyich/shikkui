@@ -12,7 +12,7 @@ When you install a community theme from Git, `shikkui` applies upstream Omarchy'
 
 ## Filtering out the Linux noise
 
-Across real `omacom/omarchy` releases, 70–80% of file changes and up to 95% of patch-release migrations are Linux-only hardware quirks — laptop Wi-Fi power save, kernel sleep hooks, Snapdragon device trees, `pacman`, and `systemd`. macOS already handles all of that natively.
+Across real `omacom/omarchy` releases, most file changes and nearly all patch-release migrations are Linux-only hardware quirks — laptop Wi-Fi power save, kernel sleep hooks, Snapdragon device trees, `pacman`, and `systemd`. macOS already handles all of that natively.
 
 Our automated sync pipeline tracks a pinned Omarchy baseline (`upstream/lock.json`), drops the Linux-only churn automatically, opens clean PRs for new themes and templates, and groups real cross-platform UX changes into a handful of focused porting issues instead of spamming the tracker.
 

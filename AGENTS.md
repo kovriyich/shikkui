@@ -69,5 +69,6 @@ shellcheck scripts/*.sh
 
 - **One problem per PR.** Keep diffs focused on the target issue; do not mix unrelated refactors or touch multiple adapters unless the issue explicitly requires it.
 - **PR titles** use Conventional Commits (`feat(wm): ...`, `fix(theme): ...`, `port(launcher): ...`, `sync: ...`, `docs: ...`). Allowed scopes are enforced by `.github/workflows/pr-gate.yml`.
+- **Auto-closing issues:** Link the target issue in the PR body with a GitHub closing keyword — `Closes #<n>` (`close`/`closed`, features & tasks), `Fixes #<n>` (`fix`/`fixed`, bugs), or `Resolves #<n>` (`resolve`/`resolved`, parity/RFCs). All three close the issue with status **`completed`** on merge into `main` (never `not_planned`, which must be closed manually); non-keywords like `Implements #<n>` or `Refs #<n>` only cross-reference without closing.
 - **Go AI Policy (`CONTRIBUTING.md`):** **never** add AI `Co-Authored-By:` trailers or AI commit authors (`pr-gate.yml` rejects them on every commit, including commits pushed onto bot Draft PRs). Write the PR summary by hand and verify every line changed.
 - **Visual proof:** PRs changing themes, bar presets, launcher UI, or defaults must include a screenshot or short recording in `## Screenshots`, or a one-line `No visible change: <reason>`.

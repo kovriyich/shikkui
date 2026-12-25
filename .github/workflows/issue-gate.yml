@@ -1,0 +1,97 @@
+name: Issue Gate
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+concurrency:
+  group: issue-gate-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+permissions:
+  issues: write
+
+jobs:
+  triage-labels:
+    if: >-
+      github.event.action == 'labeled' &&
+      github.event.issue.state == 'open' &&
+      (github.event.label.name == 'on-roadmap' || github.event.label.name == 'non-goal')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-comment and close on-roadmap or non-goal issue as not_planned
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+          LABEL_NAME: ${{ github.event.label.name }}
+        run: |
+          set -euo pipefail
+          if [[ "$LABEL_NAME" == "on-roadmap" ]]; then
+            MSG="Thanks for the report. This work is already tracked on our roadmap — follow progress and target releases in [Milestones](https://github.com/kovriyich/shikkui/milestones)."
+          else
+            MSG="Thanks for the suggestion. This falls outside \`shikkui\`'s SIP-on macOS boundaries — see [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries)."
+          fi
+          gh issue comment "$ISSUE_NUM" --repo "$REPO" --body "$MSG"
+          gh issue close "$ISSUE_NUM" --repo "$REPO" --reason "not planned"
+
+  validate:
+    if: >-
+      (github.event.action == 'opened' || github.event.action == 'edited') &&
+      github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate issue prefix, non-trivial title, and required bug diagnostics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          set -euo pipefail
+          ERRORS=()
+          PREFIX=""
+
+          if [[ "$TITLE" =~ ^\((bug|feat-req|adapter|parity|rfc)\)[[:space:]]+(.+)$ ]]; then
+            PREFIX="${BASH_REMATCH[1]}"
+            SUBJECT="${BASH_REMATCH[2]}"
+            TRIMMED="$(printf '%s' "$SUBJECT" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            if [[ "${#TRIMMED}" -lt 10 ]] || printf '%s' "$TRIMMED" | grep -Eiq '^(test|help|fix|bug|issue|error|broken|update)$'; then
+              ERRORS+=("Title after \`($PREFIX)\` must be a concise description (>=10 chars), not a generic placeholder.")
+            fi
+          else
+            ERRORS+=("Title must start with one of: \`(bug) \`, \`(feat-req) \`, \`(adapter) \`, \`(parity) \`, or \`(rfc) \`.")
+          fi
+
+          if [[ "$PREFIX" == "bug" ]]; then
+            if ! printf '%s' "$BODY" | grep -Eiq '(shikkui doctor|macos[[:space:]]*(15|26|27)|darwin|arm64|x86_64|apple silicon|wm:|bar:)'; then
+              ERRORS+=("Missing real system details: paste \`shikkui doctor --redact\` output (macOS version, chip, active adapters).")
+            fi
+            CLEAN_BODY="$(printf '%s' "$BODY" | tr -d '[:space:]')"
+            if [[ "${#CLEAN_BODY}" -lt 80 ]] || printf '%s' "$BODY" | grep -Eiq '### What'\''s wrong\?[[:space:]]+(n/?a|none|same|\.\.\.|nothing)[[:space:]]*$'; then
+              ERRORS+=("Provide concrete reproduction steps, actual behavior, and expected behavior (no \`n/a\` placeholders).")
+            fi
+          fi
+
+          if [[ "${#ERRORS[@]}" -gt 0 ]]; then
+            gh issue edit "$ISSUE_NUM" --repo "$REPO" --add-label "invalid-report,needs-info"
+            MSG="This issue does not meet repository guidelines and will be closed as \`not_planned\` after 72 hours unless updated:"$'\n'
+            for e in "${ERRORS[@]}"; do
+              MSG+="- ${e}"$'\n'
+            done
+            MSG+=$'\n'"Edit the title or description above to clear this check automatically."
+            gh issue comment "$ISSUE_NUM" --repo "$REPO" --body "$MSG"
+            exit 0
+          fi
+
+          gh issue edit "$ISSUE_NUM" --repo "$REPO" --remove-label "invalid-report" || true
+          gh issue edit "$ISSUE_NUM" --repo "$REPO" --remove-label "needs-info" || true
+          gh issue edit "$ISSUE_NUM" --repo "$REPO" --remove-label "closing-soon" || true
+          case "$PREFIX" in
+            bug)      gh issue edit "$ISSUE_NUM" --repo "$REPO" --add-label "bug" ;;
+            feat-req) gh issue edit "$ISSUE_NUM" --repo "$REPO" --add-label "enhancement" ;;
+            adapter)  gh issue edit "$ISSUE_NUM" --repo "$REPO" --add-label "adapter-proposal" ;;
+            parity)   gh issue edit "$ISSUE_NUM" --repo "$REPO" --add-label "upstream-sync" ;;
+            rfc)      gh issue edit "$ISSUE_NUM" --repo "$REPO" --add-label "rfc" ;;
+          esac

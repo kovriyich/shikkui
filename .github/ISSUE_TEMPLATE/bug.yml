@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a verified bug in shikkui (not in upstream WM/bar apps)
+title: "(bug) "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Remember: `shikkui` is an open source gift, not a product you bought from a vendor.
+        Search open and closed issues first. Bugs inside OmniWM, AeroSpace, Rift, StableBar, Vicinae, or Ghostty belong in their upstream repos unless caused by our adapter.
+        See [Milestones](https://github.com/kovriyich/shikkui/milestones) for planned work and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) for SIP-on non-goals.
+  - type: textarea
+    id: system
+    attributes:
+      label: System details
+      description: Paste full output of `shikkui doctor --redact` (macOS version, chip, active WM/bar/launcher/keymap, display count, keyboard layout).
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What's wrong?
+      description: Exact command or hotkey, steps to reproduce, actual behavior, and expected behavior.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched open and closed issues and checked [Milestones](https://github.com/kovriyich/shikkui/milestones).
+          required: true
+        - label: I checked [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) and confirmed this is not a SIP-on non-goal.
+          required: true

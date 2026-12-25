@@ -1,0 +1,58 @@
+name: Update Parity Table
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "upstream/lock.json"
+      - "upstream/parity-matrix.yaml"
+      - "internal/adapters/**"
+
+concurrency:
+  group: parity-update
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    if: github.actor != 'shikkui-sync-bot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: app_token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.SYNC_BOT_APP_ID }}
+          private-key: ${{ secrets.SYNC_BOT_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Render updated parity matrix
+        run: |
+          go run ./cmd/shikkui-sync parity render --lock upstream/lock.json --out docs/parity-matrix.md
+
+      - name: Open or update parity PR (respects main branch protection; obeys pr-gate.yml)
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          branch: chore/parity-matrix
+          delete-branch: true
+          commit-message: "docs(parity): recalculate parity matrix"
+          title: "docs(parity): recalculate parity matrix"
+          body: |
+            ## What changes
+            Recalculates `docs/parity-matrix.md` and `upstream/lock.json` parity counts from merged adapter changes on `main`.
+
+            ## Verification
+            Executed `go run ./cmd/shikkui-sync parity render --lock upstream/lock.json --out docs/parity-matrix.md` in CI on `ubuntu-latest`.
+
+            ## Screenshots
+            No visible change: markdown parity documentation update only.
+          labels: "upstream-sync"

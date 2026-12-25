@@ -1,0 +1,39 @@
+name: Adapter Proposal
+description: Propose support for a new macOS WM, bar, launcher, OSD, or voice backend
+title: "(adapter) "
+labels: ["adapter-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) before proposing a new adapter.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Adapter interface
+      options: ["wm", "bar", "launcher", "theme", "osd", "voice", "keymap"]
+    validations:
+      required: true
+  - type: textarea
+    id: target
+    attributes:
+      label: Upstream tool details
+      description: Repo URL, SPDX license, minimum macOS version, SIP requirement (must be SIP-on for defaults), Developer ID signing / Homebrew availability, and CLI/IPC surface.
+    validations:
+      required: true
+  - type: textarea
+    id: ownership
+    attributes:
+      label: Maintenance commitment
+      description: Why existing adapters do not cover this use case, and who will maintain it across macOS upgrades?
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I checked open [Milestones](https://github.com/kovriyich/shikkui/milestones) and this adapter is not already planned.
+          required: true
+        - label: I checked [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) and confirmed licensing/SIP boundaries.
+          required: true

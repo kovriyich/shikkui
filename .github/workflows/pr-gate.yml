@@ -1,0 +1,139 @@
+name: PR Gate
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, ready_for_review]
+
+concurrency:
+  group: pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  semantic-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            port
+            sync
+            docs
+            refactor
+            test
+            chore
+            ci
+          scopes: |
+            wm
+            bar
+            launcher
+            theme
+            osd
+            voice
+            keymap
+            cli
+            drift
+            snapshot
+            doctor
+            migrate
+            helpers
+            update
+            sync
+            parity
+            ci
+            release
+            deps
+            docs
+          requireScope: false
+          subjectPattern: "^[a-z0-9].{6,}$"
+          subjectPatternError: "PR subject must start lowercase and be at least 7 characters."
+
+  policy-and-hygiene:
+    # Runs on ALL PRs (including bot-opened PRs) so human commits pushed onto a bot Draft PR
+    # can never bypass Go AI Policy, Verification, or LOC limits.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Enforce Go AI Policy (reject AI Co-Authored-By / AI commit authors)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          AI_PATTERN='(claude|anthropic|copilot|cursor|chatgpt|openai|gemini|codex|devin|windsurf|aider|noreply@anthropic\.com|noreply@openai\.com)'
+          BOT_AUTHOR_RE='^shikkui-sync-bot\[bot\] <([0-9]+\+)?shikkui-sync-bot\[bot\]@users\.noreply\.github\.com>$'
+          BAD=0
+          while IFS= read -r sha; do
+            AUTHOR="$(git show -s --format='%an <%ae>' "$sha")"
+            TRAILERS="$(git show -s --format='%(trailers:key=Co-Authored-By,valueonly)' "$sha")"
+            if ! printf '%s' "$AUTHOR" | grep -Eq "$BOT_AUTHOR_RE"; then
+              if printf '%s' "$AUTHOR" | grep -Eiq "$AI_PATTERN"; then
+                echo "::error::Commit $sha lists an AI tool as author ($AUTHOR). Per CONTRIBUTING.md (Go AI Policy), humans must author and own every commit."
+                BAD=1
+              fi
+            fi
+            if printf '%s' "$TRAILERS" | grep -Eiq "$AI_PATTERN"; then
+              echo "::error::Commit $sha includes an AI Co-Authored-By trailer. Remove AI co-authors per CONTRIBUTING.md (go.dev/blog/llm-era)."
+              BAD=1
+            fi
+          done < <(git rev-list "${BASE_SHA}..${HEAD_SHA}")
+          exit "$BAD"
+
+      - name: Enforce non-placeholder What changes & Verification sections
+        if: "!github.event.pull_request.draft"
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, sys
+          body = re.sub(r'<!--.*?-->', '', os.environ.get('BODY', ''), flags=re.S)
+          def section(name):
+              m = re.search(rf'(?mi)^##\s+{re.escape(name)}\s*$(.*?)(?=^##\s+|\Z)', body, re.S)
+              return m.group(1).strip() if m else ''
+          what = section('What changes')
+          ver  = section('Verification')
+          if len(what) < 20:
+              sys.exit('::error::PR must include a concise hand-written ## What changes summary (>=20 chars).')
+          if len(ver) < 20 or re.fullmatch(r'(?i)(tests?\s+pass(ed)?\.?|lgtm|done|n/?a|works(\s+on\s+my\s+machine)?\.?)', ver):
+              sys.exit('::error::"Tests pass" alone is not enough in ## Verification. Show exact commands/hardware tested.')
+          PY
+
+      - name: Check scope hygiene, visual evidence (non-blocking) & native-helpers 2,000 LOC cap
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BODY: ${{ github.event.pull_request.body }}
+          IS_DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          set -euo pipefail
+          CHANGED="$(git diff --name-only "${BASE_SHA}..${HEAD_SHA}")"
+
+          ADAPTERS="$(printf '%s\n' "$CHANGED" | sed -n 's|^internal/adapters/\([^/]*\)/.*|\1|p' | sort -u | wc -l | tr -d ' ')"
+          if [[ "$ADAPTERS" -gt 2 ]]; then
+            echo "::warning::This PR modifies $ADAPTERS adapter packages. Prefer one focused problem per PR."
+          fi
+
+          if [[ "$IS_DRAFT" != "true" ]] && printf '%s\n' "$CHANGED" | grep -Eq '^(default/themes/|default/themed-macos/|packages/stablebar-shikkui/|extensions/vicinae-shikkui-menu/|native-helpers/)'; then
+            if ! printf '%s' "$BODY" | grep -Eiq '(!\[|<img|<video|user-attachments/assets|no visible change:[[:space:]]*\S+)'; then
+              echo "::warning::UI/theme PR has no screenshot or 'No visible change: <reason>' note."
+            fi
+          fi
+
+          if [[ -d native-helpers ]]; then
+            SWIFT_LOC="$(find native-helpers -name '*.swift' -print0 | xargs -0 -r cat 2>/dev/null | wc -l | tr -d ' ')"
+            if [[ "${SWIFT_LOC:-0}" -gt 2000 ]]; then
+              echo "::error::native-helpers/ Swift code ($SWIFT_LOC LOC) exceeds the 2,000 LOC architectural cap."
+              exit 1
+            fi
+          fi

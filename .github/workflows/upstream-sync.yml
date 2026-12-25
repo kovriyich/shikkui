@@ -1,0 +1,147 @@
+name: Upstream Sync
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: "Upstream omacom/omarchy tag (empty = latest stable release)"
+        required: false
+        default: ""
+      force_reopen:
+        description: "Ignore closed wontfix/not-applicable markers"
+        type: boolean
+        default: false
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    # Fast ~10s check on ubuntu-latest so no-op runs burn zero macOS runner minutes.
+    runs-on: ubuntu-latest
+    outputs:
+      should_sync: ${{ steps.check.outputs.should_sync }}
+      target_tag: ${{ steps.check.outputs.target_tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            upstream/lock.json
+
+      - name: Compare latest omacom/omarchy release tag against upstream/lock.json
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.target_ref }}
+        run: |
+          set -euo pipefail
+          LOCKED_TAG="$(jq -r '.sources.omarchy.tag' upstream/lock.json)"
+          if [[ -n "$INPUT_REF" ]]; then
+            TARGET_TAG="$INPUT_REF"
+          else
+            TARGET_TAG="$(gh api repos/omacom/omarchy/releases/latest --jq '.tag_name')"
+          fi
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || "$TARGET_TAG" != "$LOCKED_TAG" ]]; then
+            echo "should_sync=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_sync=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "target_tag=${TARGET_TAG}" >> "$GITHUB_OUTPUT"
+
+  sync:
+    needs: detect
+    if: needs.detect.outputs.should_sync == 'true'
+    runs-on: macos-26
+    steps:
+      - id: app_token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.SYNC_BOT_APP_ID }}
+          private-key: ${{ secrets.SYNC_BOT_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Classify omacom/omarchy release & sync Tier-1 assets
+        id: sync
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          TARGET_REF: ${{ needs.detect.outputs.target_tag }}
+        run: |
+          # Generates a pr-gate.yml-compliant PR body (/tmp/sync-pr.md) with real ## What changes,
+          # ## Verification (executed tests/denylist commands), and ## Screenshots (`No visible change: ...`
+          # or theme preview links) so bot PRs pass identical rules as human PRs.
+          go run ./cmd/shikkui-sync pull \
+            --lock upstream/lock.json \
+            --matrix upstream/parity-matrix.yaml \
+            --target "${TARGET_REF}" \
+            --enforce-denylist \
+            --compile-golden upstream/golden \
+            --emit-brief upstream/briefs \
+            --review-comment /tmp/sync-review.md \
+            --pr-body /tmp/sync-pr.md \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Validate themes, security denylist & macOS integration tests
+        if: steps.sync.outputs.has_changes == 'true'
+        run: |
+          go test ./internal/adapters/theme/... ./internal/sync/...
+          go run ./cmd/shikkui-sync verify-security --root default/themes
+          go test -tags=integration ./tests/integration/...
+
+      - name: Open or update Sync PR (commits lock.json + port-brief.json + Tier-1 assets)
+        id: pr
+        if: steps.sync.outputs.has_changes == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          branch: sync/omarchy-${{ steps.sync.outputs.upstream_tag }}
+          delete-branch: true
+          commit-message: "sync: track omacom/omarchy ${{ steps.sync.outputs.upstream_tag }}"
+          title: "sync: track omacom/omarchy ${{ steps.sync.outputs.upstream_tag }}"
+          body-path: /tmp/sync-pr.md
+          labels: |
+            upstream-sync
+            ${{ steps.sync.outputs.tier1_only == 'true' && 'tier-1-auto' || 'tier-2-port' }}
+
+      - name: Upsert sticky color-swatch & AST-diff review comment
+        if: steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          PR_NUM: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          go run ./cmd/shikkui-sync comment-pr \
+            --pr "${PR_NUM}" \
+            --marker "shikkui-sync-review" \
+            --body-file /tmp/sync-review.md
+
+      - name: Upsert deduplicated Tier-2 (parity) / Tier-3 (rfc) Issues or Patch Digest comment
+        if: steps.sync.outputs.has_tier2 == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          TAG: ${{ steps.sync.outputs.upstream_tag }}
+          PR_NUM: ${{ steps.pr.outputs.pull-request-number }}
+          FORCE_REOPEN: ${{ inputs.force_reopen }}
+        run: |
+          # Always prefixes Tier-2 issues with `(parity) ` and Tier-3 RC/major issues with `(rfc) `,
+          # matching issue-gate.yml's exact regex, and routes post-v4.6.3 items to the v1.1.0 milestone.
+          go run ./cmd/shikkui-sync triage \
+            --brief "upstream/briefs/${TAG}/port-brief.json" \
+            --pr "${PR_NUM}" \
+            --tier2-prefix "(parity) " \
+            --tier3-prefix "(rfc) " \
+            --deferred-milestone "v1.1.0" \
+            --force-reopen="${FORCE_REOPEN}"

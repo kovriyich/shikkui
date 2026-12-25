@@ -1,0 +1,85 @@
+name: Draft Adapter Port
+
+on:
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: port-draft-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    if: >-
+      !github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/port draft') &&
+      contains(github.event.issue.labels.*.name, 'tier-2-port') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      github.actor != 'shikkui-sync-bot[bot]'
+    runs-on: macos-26
+    steps:
+      - id: app_token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.SYNC_BOT_APP_ID }}
+          private-key: ${{ secrets.SYNC_BOT_PRIVATE_KEY }}
+
+      - name: Verify commenter has write/maintain/admin permission via API
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          PERM="$(gh api "repos/${REPO}/collaborators/${ACTOR}/permission" --jq '.permission')"
+          [[ "$PERM" == "admin" || "$PERM" == "maintain" || "$PERM" == "write" ]] || exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Scaffold branch & failing test stubs strictly from committed port-brief.json
+        id: scaffold
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+        run: |
+          # Enforces pr-gate.yml contract on outputs:
+          # - `adapter` is strictly an allowed scope (`wm`, `bar`, `launcher`, `theme`, `osd`, `voice`, `keymap`, `cli`)
+          # - `title` is normalized lowercase >= 7 chars matching `^[a-z0-9].{6,}$`
+          # - `/tmp/port-draft-pr.md` renders full `## What changes`, `## Verification`, and `## Screenshots` template
+          go run ./cmd/shikkui-sync scaffold-port \
+            --issue "${ISSUE_NUM}" \
+            --briefs-dir upstream/briefs \
+            --require-committed-brief \
+            --enforce-pr-contract \
+            --pr-body /tmp/port-draft-pr.md \
+            --github-output "$GITHUB_OUTPUT"
+
+      - name: Assert scaffold outputs obey pr-gate.yml subject & scope contract
+        env:
+          ADAPTER: ${{ steps.scaffold.outputs.adapter }}
+          TITLE: ${{ steps.scaffold.outputs.title }}
+        run: |
+          [[ "$ADAPTER" =~ ^(wm|bar|launcher|theme|osd|voice|keymap|cli)$ ]]
+          [[ "$TITLE" =~ ^[a-z0-9].{6,}$ ]]
+
+      - name: Open Draft PR for human completion and review
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          branch: port/issue-${{ github.event.issue.number }}
+          draft: true
+          commit-message: "port(${{ steps.scaffold.outputs.adapter }}): scaffold #${{ github.event.issue.number }}"
+          title: "port(${{ steps.scaffold.outputs.adapter }}): ${{ steps.scaffold.outputs.title }}"
+          body-path: /tmp/port-draft-pr.md
+          labels: |
+            tier-2-port
+            adapter:${{ steps.scaffold.outputs.adapter }}
+            in-progress

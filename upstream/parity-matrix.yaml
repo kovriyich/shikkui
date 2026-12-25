@@ -1,0 +1,97 @@
+schema_version: 2
+default_bucket: adapter-port # Fail-closed: unknown paths surface for review instead of silently vanishing
+
+patch_issue_threshold:
+  require_any:
+    - menu_keys_added_or_removed > 0
+    - keybinds_macos_changed > 0
+    - added_portable_migrations > 0
+    - new_portable_bins > 0
+
+buckets:
+  direct-sync:
+    paths:
+      - "themes/*/{colors.toml,shell.toml,shell.*.toml,preview.png,hardware}"
+      - "default/themed/{alacritty.toml,btop.theme,chromium.theme,claude.json,ghostty.conf,helix.toml,herdr-app.json,hermes.yaml,kitty.conf,neovim.lua,obsidian.css,pi.json,t3code.css,t3code.json,vscode-theme.json}.tpl"
+      - "icons/{papercraft,arcade}/**/*.svg*"
+      - "icons/{papercraft,arcade}/preview.png"
+      - "default/chromium/extensions/**"
+      - "default/bash/fns/{tmux,herdr,worktrees,compression,ssh-port-forwarding}"
+      - "default/agents/skills/omarchy-make-theme/**"
+    security_denylist:
+      reject_symlinks: true
+      reject_executables: true
+      deny_globs:
+        - "themes/*/*.lua"
+        - "themes/*/{alacritty.toml,foot.ini,ghostty.conf,kitty.conf,vscode.json}"
+        - "themes/*/.git/**"
+
+  adapter-port:
+    subsystems:
+      menu:
+        paths: ["default/omarchy/omarchy-menu.jsonc", "bin/omarchy-menu*"]
+        adapter: "launcher"
+        ast_diff: "jsonc-menu"
+      keymap:
+        paths: ["default/hypr/bindings/**/*.lua", "default/hypr/gestures.lua"]
+        adapter: "keymap"
+        ast_diff: "lua-bindings"
+      wm:
+        paths: ["default/hypr/{looknfeel,windows,workspace-modes,qconsole,pop,toggles}.lua", "default/hypr/apps/*.lua"]
+        adapter: "wm"
+      bar:
+        # Note: `macos-native` takes precedence for hardware/system panels (audio, bluetooth, network, power, etc.)
+        paths:
+          - "shell/plugins/{bar,dock,clipboard,emojis,reminders,image-picker}/**"
+          - "shell/plugins/panels/{elsewhen,weather,clock,agents,dropbox,tailscale,speedtest,disk-speedtest}/**"
+          - "shell/plugins/services/{media,system-update}/**"
+          - "shell/plugins/{*,panels/*,services/*}/manifest.json"
+          - "config/omarchy/shell.json"
+        adapter: "bar"
+      theme:
+        paths: ["bin/omarchy-theme*", "default/themed/{shell.toml,hyprland.lua}.tpl", "default/studio/**"]
+        adapter: "theme"
+      voice:
+        paths: ["bin/omarchy-{agent,models,voice,dictation}*", "default/agents/**", "default/voice/**"]
+        adapter: "voice"
+      cli:
+        paths:
+          - "bin/omarchy"
+          - "bin/omarchy-{webapp,tui,capture,transcode,toggle,launch,default,install,remove,font,screensaver,branding,hook,refresh}*"
+          - "config/{tmux,starship,herdr,ghostty,alacritty,kitty}/**"
+          - "default/bash/{aliases,rc,shell}"
+          - "default/games/**"
+        adapter: "cli"
+
+  macos-native:
+    paths:
+      - "shell/plugins/{osd,lock,polkit,idle,notifications}/**"
+      - "shell/plugins/panels/{audio,bluetooth,network,power,monitor,battery,camera,fingerprint,recoverykey,wifiqr}/**"
+      - "shell/plugins/services/{lock,polkit,idle,notifications,battery,disklock,nightlight,remote-session}/**"
+      - "default/cursors/**"
+      - "bin/omarchy-{audio,bluetooth,network,dns,battery,power,powerprofiles,brightness,notification,system-lock,screensaver}*"
+
+  auto-ignore-linux-only:
+    paths:
+      - "install/**"
+      - "applications/**"
+      - "etc/**"
+      - "docs/**"
+      - "manual/**"
+      - "agents/skills/**"
+      - "oligarchy-tests/**"
+      - "test/**"
+      - "shell/{Commons,Ui,services}/**"
+      - "themes/*/{backgrounds/**,unlock.png,preview-unlock.png,icons.theme}"
+      - "default/{alsa,boot,sddm,systemd,pacman,splash,regions,applications,i18n,audio/tunings,camera/tunings,chromium/crx}/**"
+      - "default/themed/{fcitx5-theme.conf,foot.ini,hyprland-preview-share-picker.css,keyboard.rgb,qtengine.colors}.tpl"
+      - "bin/omarchy-{hw,boot,kernel,luks,plymouth,hibernation,drive,n1x,pkg,pacman,aur,snapshot,camera,update,migrate,dev,rollcall,channel,restart,setup-security,provision,apply,lifecycle,upgrade-to-quattro}*"
+    migration_rules:
+      ignore_statuses: ["D"]
+      modified_historical_mode: "digest-only"
+      ignore_if_all_lines_match_any:
+        - '\b(pacman|yay|paru|mkinitcpio|limine|ukify|systemd-boot|systemctl|loginctl|udevadm|cryptsetup|btrfs|snapper|plymouth|fprintd|iwlwifi|pipewire|wireplumber|fcitx5|s2idle|modprobe|dracut|ufw|nftables|fwupdmgr|alpm|xdg-desktop-portal-hyprland|sddm)\b'
+        - '/etc/(pacman|mkinitcpio|systemd|udev|modprobe|sysctl|NetworkManager|polkit|sudoers)'
+      force_triage_if_matches_any:
+        # Strict word-bounded tokens so Linux hardware notes (e.g. USB4 "docks") never false-positive
+        - '\b(colors\.toml|shell\.toml|shell\.json|omarchy-menu\.jsonc|omarchy-dock|omarchy-theme-set|omarchy-agent|omarchy-models|bindings\.lua|starship\.toml|tmux\.conf|ghostty|neovim|vscode)\b'

@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build archives, checksums & GitHub Release via GoReleaser
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: "~> v2.20"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Mint personal GitHub App token (installed on kovriyich/homebrew-tap)
+        id: app_token
+        if: "!contains(github.ref_name, '-')"
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.SYNC_BOT_APP_ID }}
+          private-key: ${{ secrets.SYNC_BOT_PRIVATE_KEY }}
+          owner: kovriyich
+          repositories: homebrew-tap
+
+      - name: Publish Formula/shikkui.rb to kovriyich/homebrew-tap (zero quarantine, $0)
+        if: "!contains(github.ref_name, '-')"
+        env:
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VER="${TAG#v}"
+          ARM_SHA="$(awk '/darwin_arm64\.tar\.gz$/ {print $1}' dist/checksums.txt)"
+          AMD_SHA="$(awk '/darwin_amd64\.tar\.gz$/ {print $1}' dist/checksums.txt)"
+          [[ -n "$ARM_SHA" && -n "$AMD_SHA" ]]
+
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/kovriyich/homebrew-tap.git" /tmp/tap
+          mkdir -p /tmp/tap/Formula
+          cat > /tmp/tap/Formula/shikkui.rb <<EOF
+          class Shikkui < Formula
+            desc "Opinionated native macOS desktop orchestrator compatible with Omarchy themes and workflows"
+            homepage "https://github.com/kovriyich/shikkui"
+            version "${VER}"
+            license "MIT"
+
+            head do
+              url "https://github.com/kovriyich/shikkui.git", branch: "main"
+              depends_on "go" => :build
+            end
+
+            on_macos do
+              on_arm do
+                url "https://github.com/kovriyich/shikkui/releases/download/${TAG}/shikkui_${VER}_darwin_arm64.tar.gz"
+                sha256 "${ARM_SHA}"
+              end
+              on_intel do
+                url "https://github.com/kovriyich/shikkui/releases/download/${TAG}/shikkui_${VER}_darwin_amd64.tar.gz"
+                sha256 "${AMD_SHA}"
+              end
+            end
+
+            def install
+              if build.head?
+                system "go", "build", *std_go_args(ldflags: "-s -w -X github.com/kovriyich/shikkui/internal/version.Version=#{version}"), "./cmd/shikkui"
+              else
+                bin.install "shikkui"
+              end
+              pkgshare.install "default", "upstream"
+            end
+
+            test do
+              assert_match version.to_s, shell_output("#{bin}/shikkui version")
+            end
+          end
+          EOF
+
+          cd /tmp/tap
+          git config user.name "shikkui-sync-bot[bot]"
+          git config user.email "shikkui-sync-bot[bot]@users.noreply.github.com"
+          git add Formula/shikkui.rb
+          if ! git diff --cached --quiet; then
+            git commit -m "shikkui ${VER}"
+            git push origin main
+          fi

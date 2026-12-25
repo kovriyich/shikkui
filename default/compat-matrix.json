@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-25",
+  "apps": {
+    "omniwm":    { "brew_type": "cask",    "token": "omniwm",                    "min": "0.9.6",  "tested_max": "0.9.x",  "min_macos": "26.0", "known_breaking": [] },
+    "rift":      { "brew_type": "formula", "token": "acsandmann/tap/rift",       "min": "0.9.4",  "tested_max": "0.9.x",  "min_macos": "14.0", "known_breaking": [] },
+    "aerospace": { "brew_type": "cask",    "token": "nikitabobko/tap/aerospace", "min": "0.23.0", "tested_max": "0.23.x", "min_macos": "13.0", "known_breaking": [] },
+    "stablebar": { "brew_type": "cask",    "token": "stablebar",                 "min": "0.25.0", "tested_max": "0.25.x", "min_macos": "14.0", "known_breaking": [] },
+    "vicinae":   { "brew_type": "cask",    "token": "vicinae",                   "min": "0.31.2", "tested_max": "0.31.x", "min_macos": "14.0", "known_breaking": [] },
+    "ghostty":   { "brew_type": "cask",    "token": "ghostty",                   "min": "1.2.0",  "tested_max": "1.x",    "min_macos": "13.0", "known_breaking": [] },
+    "hiddenbar": { "brew_type": "cask",    "token": "hiddenbar",                 "min": "1.14.0", "tested_max": "1.14.x", "min_macos": "13.0", "known_breaking": [] },
+    "handy":     { "brew_type": "cask",    "token": "handy",                     "min": "0.10.3", "tested_max": "0.10.x", "min_macos": "14.0", "known_breaking": [] },
+    "skhd.zig":  { "brew_type": "formula", "token": "jackielii/tap/skhd-zig",    "min": "0.2.4",  "tested_max": "0.2.x",  "min_macos": "13.0", "known_breaking": [] }
+  }
+}

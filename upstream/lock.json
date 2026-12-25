@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "synced_at": "2026-12-25T12:00:00Z",
+  "baseline_tag": "v4.6.3",
+  "deferred_milestone": "v1.1.0",
+  "omarchy_compat": {
+    "target_release": "v4.6.3",
+    "min_supported": "v4.6.3",
+    "parity_status": "pinned-baseline-pre-ga"
+  },
+  "sources": {
+    "omarchy": {
+      "repo": "omacom/omarchy",
+      "branch": "quattro",
+      "tag": "v4.6.3",
+      "tag_sha": "6d6d3af9b725c56d355983e6cc7ca2ae38766b20",
+      "commit": "470ba00c2fc246eaa5903863d9a81c48225687e1",
+      "license": "MIT"
+    },
+    "themes_backgrounds": {
+      "repo": "omacom/omarchy-themes-backgrounds",
+      "branch": "master",
+      "commit": "d58faed28aca12d9e93ae3df97d8bc1e4dcf0e17",
+      "license": "MIT",
+      "fetch_mode": "lazy-on-demand"
+    },
+    "themes_intros": {
+      "repo": "omacom/omarchy-themes-intros",
+      "branch": "master",
+      "commit": "78c11ac671fac12b452ff9868f8201786508103c",
+      "license": "MIT",
+      "fetch_mode": "optional-media"
+    },
+    "themes_loops": {
+      "repo": "omacom/omarchy-themes-loops",
+      "branch": "master",
+      "commit": "52b2d32274d15471412bbc81d3fc1205af75158c",
+      "license": "MIT",
+      "fetch_mode": "optional-media"
+    },
+    "plugin_marketplace": {
+      "repo": "omacom/omarchy-plugin-marketplace",
+      "branch": "main",
+      "commit": "9919679adf7ce2e0003a9e90cc11a00713b81a83",
+      "license": "MIT",
+      "fetch_mode": "index-only"
+    }
+  }
+}

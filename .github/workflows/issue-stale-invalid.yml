@@ -1,0 +1,28 @@
+name: Close Unresolved Invalid Issues
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  close-invalid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v11
+        with:
+          any-of-issue-labels: "invalid-report,needs-info"
+          exempt-issue-labels: "roadmap,tier-2-port,upstream-sync,pinned"
+          days-before-issue-stale: 2
+          days-before-issue-close: 1
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: "closing-soon"
+          stale-issue-message: "Closing as `not_planned` in 24 hours unless the missing details requested above are added."
+          close-issue-message: "Closed automatically as `not_planned` after 72 hours without required details. Re-open with complete reproduction info if still relevant."
+          close-issue-reason: "not_planned"
+          remove-issue-stale-when-updated: true
+          operations-per-run: 30

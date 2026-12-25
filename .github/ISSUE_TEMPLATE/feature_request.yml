@@ -1,0 +1,33 @@
+name: Feature Request
+description: Request a focused feature with clear real-world impact
+title: "(feat-req) "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) (our single source of truth for the roadmap) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) before filing.
+        Requests already scheduled in a milestone or requiring SIP disable will be closed as `not_planned`.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Real-world problem
+      description: What workflow is broken or missing on macOS, and why existing options do not solve it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Concrete CLI command, config option, or UX behavior (must work with SIP enabled).
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I checked open [Milestones](https://github.com/kovriyich/shikkui/milestones) and this is not already planned.
+          required: true
+        - label: I checked [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) and this works with SIP enabled.
+          required: true

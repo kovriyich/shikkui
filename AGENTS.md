@@ -1,0 +1,65 @@
+# AGENTS.md
+
+Concise engineering briefing for human contributors and fresh coding-agent sessions working in `kovriyich/shikkui`.
+
+## Stateless Session Workflow
+
+Start every session clean and narrowly scoped:
+
+1. Read the target GitHub Issue (`v0.1.0` / `v0.5.0` / `v1.0.0` milestone).
+2. Read the four ADRs in `docs/decisions/` so settled decisions are never re-litigated.
+3. Read `internal/adapters/interfaces.go` and one adjacent adapter or package for local style.
+4. Keep the diff scoped strictly to that single issue. Do not refactor unrelated adapters or touch files outside the issue's listed scope.
+
+## Repository Layout
+
+- `cmd/shikkui/` — user CLI entry point (`version`, `install`, `update`, `rollback`, `uninstall`, `doctor`, `theme`, `setup`).
+- `cmd/shikkui-sync/` — CI and maintainer tool for upstream `omacom/omarchy` sync, security checks, and parity rendering.
+- `internal/version/` — build version metadata injected via `-ldflags` (`Version`, `Commit`, `Date`).
+- `internal/adapters/` — strict adapter interfaces (`WM`, `Bar`, `Launcher`, `ThemeTarget`, `Keymap`, `Voice`) and implementations.
+- `internal/{drift,snapshot,doctor,migrate,state,theme}/` — 3-tier config state, SHA-256 drift, rollback, and migrations (added per milestone issue).
+- `default/` — immutable package defaults (`compat-matrix.json`, templates, synced themes/icons/menus).
+- `upstream/` — `lock.json` (pinned `omacom/omarchy v4.6.3` baseline) and `parity-matrix.yaml` v1.1 classifier.
+- `tests/integration/` — sandboxed macOS integration suite (`//go:build integration`).
+- `docs/` — `versioning.md`, `parity-matrix.md`, and `docs/decisions/001..004`.
+
+## Five Non-Negotiable macOS 26/27 Invariants
+
+1. **Wallpapers via AppleScript + readback.** Never rely on `NSWorkspace.setDesktopImageURL` alone — it silently no-ops on macOS 26/27. Apply wallpapers via AppleScript `System Events -> every desktop` and verify with readback.
+2. **Ghostty live reload via BSD `pkill`.** Reload Ghostty using `pkill -SIGUSR2 -x ghostty` (native macOS support since Ghostty PR `#7759`; never pass GNU `--require-handler`, which does not exist on macOS BSD `pkill`). OSC 10/11/12/4 broadcast is optional for color-only fast paths.
+3. **Strict MIT / GPL process boundary.** `shikkui` is MIT. Never copy source code from GPL-2.0 (`OmniWM`, `batt`), GPL-3.0 (`Vicinae`, `SketchyBar`, `JankyBorders`, `macshot`), or LGPL-3.0 (`Kanata`) repositories into Go or Swift files. Communicate strictly over CLI, IPC, and config files. Keep `go-licenses` green.
+4. **Zero custom TCC binaries in v0.1.** Do not add `native-helpers/` Swift binaries or Casks in `v0.1.0`. All Privacy permissions belong to already-notarized upstream apps (see `docs/decisions/002-zero-tcc-v01.md`). When `native-helpers/` arrives in `v1.0.0`, keep total Swift code strictly under 2,000 LOC.
+5. **Reversible 3-tier state.** Never silently overwrite `~/.config/shikkui/`. Never store managed state or LaunchAgent targets under `~/Documents`, `~/Desktop`, or `~/Downloads` (TCC blocks `launchd`). Every managed file or `defaults` mutation must register with `snapshot`, `drift`, and `uninstall --restore`.
+
+## Commands & Verification
+
+Run Go checks locally before opening any PR (keep `go.mod` dependency-light; `v0.1` scaffold is stdlib-only):
+
+```sh
+go vet ./...
+go test -race ./...
+go test -race -tags=integration ./tests/integration/...
+golangci-lint run
+```
+
+When touching workflows, manifests, or shell scripts, also validate:
+
+```sh
+actionlint
+yamllint .github upstream
+jq empty default/compat-matrix.json upstream/lock.json
+shellcheck scripts/*.sh
+```
+
+## Testing Rules
+
+- **No change-detector tests.** Never write tests that grep a config or source file for a string you just added, or snapshot giant file lists. Every test must fail when the behavior or bugfix under test is reverted.
+- **Test real behavior:** parsing, template rendering, security denylist enforcement (`INSTALLED_THEME_DENIED`), SHA-256 drift classification, snapshot/restore round-trips, and error paths.
+- **Real verification only.** Bare `"tests pass"` in a PR body is rejected by `pr-gate.yml`. State exact commands run, observed results, and (for WM/bar/launcher/keymap/TCC changes) macOS version, chip, display count, and keyboard layout.
+
+## Commit & PR Hygiene
+
+- **One problem per PR.** Keep diffs focused on the target issue; do not mix unrelated refactors or touch multiple adapters unless the issue explicitly requires it.
+- **PR titles** use Conventional Commits (`feat(wm): ...`, `fix(theme): ...`, `port(launcher): ...`, `sync: ...`, `docs: ...`). Allowed scopes are enforced by `.github/workflows/pr-gate.yml`.
+- **Go AI Policy (`CONTRIBUTING.md`):** **never** add AI `Co-Authored-By:` trailers or AI commit authors (`pr-gate.yml` rejects them on every commit, including commits pushed onto bot Draft PRs). Write the PR summary by hand and verify every line changed.
+- **Visual proof:** PRs changing themes, bar presets, launcher UI, or defaults must include a screenshot or short recording in `## Screenshots`, or a one-line `No visible change: <reason>`.

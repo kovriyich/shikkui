@@ -1,0 +1,66 @@
+version: 2
+
+project_name: shikkui
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: shikkui
+    main: ./cmd/shikkui
+    binary: shikkui
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - darwin
+    goarch:
+      - arm64
+      - amd64
+    ldflags:
+      - -s -w
+      - -X github.com/kovriyich/shikkui/internal/version.Version={{.Version}}
+      - -X github.com/kovriyich/shikkui/internal/version.Commit={{.ShortCommit}}
+      - -X github.com/kovriyich/shikkui/internal/version.Date={{.Date}}
+
+archives:
+  - id: shikkui
+    formats: ["tar.gz"]
+    name_template: "shikkui_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - THIRD_PARTY_NOTICES.md
+      - default/**/*
+      - upstream/lock.json
+      - upstream/parity-matrix.yaml
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+  groups:
+    - title: "Features"
+      regexp: "^feat(\\(.*\\))?:"
+      order: 0
+    - title: "Bug Fixes"
+      regexp: "^fix(\\(.*\\))?:"
+      order: 1
+    - title: "Upstream Omarchy Ports"
+      regexp: "^port(\\(.*\\))?:"
+      order: 2
+    - title: "Theme & Asset Syncs"
+      regexp: "^sync(\\(.*\\))?:"
+      order: 3
+
+# Do NOT enable `homebrew_casks:` until v0.5+ when Developer ID signing + notarytool
+# are active. Homebrew removed `--no-quarantine` in Jul 2026 (#23363); unsigned casks hit
+# Gatekeeper. Formula/shikkui.rb is published by release.yml to kovriyich/homebrew-tap ($0, 0 quarantine).

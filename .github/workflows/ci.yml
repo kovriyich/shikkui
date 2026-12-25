@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v10
+        with:
+          version: v2.16.0
+
+      - name: go vet & race unit tests
+        run: |
+          go vet ./...
+          go test -race ./...
+
+      - name: License hygiene gate (MIT / Apache-2.0 Go deps only)
+        run: |
+          go run github.com/google/go-licenses/v2@v2.0.1 check ./cmd/... ./internal/... --disallowed_types=forbidden,restricted
+
+      - name: Lint GitHub workflows (actionlint + shellcheck) & YAML/JSON manifests
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
+          sudo apt-get update -qq && sudo apt-get install -y -qq yamllint
+          yamllint -d "{extends: relaxed, rules: {line-length: disable}}" upstream/parity-matrix.yaml .github/ .goreleaser.yaml
+          jq empty upstream/lock.json default/compat-matrix.json
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -r shellcheck
+
+  macos-integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Sandboxed macOS integration tests (install, drift, defaults round-trip, uninstall --restore)
+        run: |
+          go test -race -tags=integration ./tests/integration/...

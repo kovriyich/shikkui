@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) before proposing a new adapter.
+        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md) before proposing a new adapter.
   - type: dropdown
     id: kind
     attributes:
@@ -35,5 +35,5 @@ body:
       options:
         - label: I checked open [Milestones](https://github.com/kovriyich/shikkui/milestones) and this adapter is not already planned.
           required: true
-        - label: I checked [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) and confirmed licensing/SIP boundaries.
+        - label: I checked [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md) and confirmed licensing/SIP boundaries.
           required: true

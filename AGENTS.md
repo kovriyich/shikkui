@@ -21,7 +21,8 @@ Start every session clean and narrowly scoped:
 - `default/` — immutable package defaults (`compat-matrix.json`, templates, synced themes/icons/menus).
 - `upstream/` — `lock.json` (pinned `omacom/omarchy v4.6.3` baseline) and `parity-matrix.yaml` v1.1 classifier.
 - `tests/integration/` — sandboxed macOS integration suite (`//go:build integration`).
-- `docs/` — `versioning.md`, `parity-matrix.md`, and `docs/decisions/001..004`.
+- `manual/` — end-user manual (`01-welcome.md` through `05-roadmap-and-versioning.md`).
+- `docs/` — `parity-matrix.md` and `docs/decisions/001..004`.
 
 ## Five Non-Negotiable macOS 26/27 Invariants
 

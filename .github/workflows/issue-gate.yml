@@ -30,7 +30,7 @@ jobs:
           if [[ "$LABEL_NAME" == "on-roadmap" ]]; then
             MSG="Thanks for the report. This work is already tracked on our roadmap — follow progress and target releases in [Milestones](https://github.com/kovriyich/shikkui/milestones)."
           else
-            MSG="Thanks for the suggestion. This falls outside \`shikkui\`'s SIP-on macOS boundaries — see [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries)."
+            MSG="Thanks for the suggestion. This falls outside \`shikkui\`'s SIP-on macOS boundaries — see [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md)."
           fi
           gh issue comment "$ISSUE_NUM" --repo "$REPO" --body "$MSG"
           gh issue close "$ISSUE_NUM" --repo "$REPO" --reason "not planned"

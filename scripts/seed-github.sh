@@ -299,7 +299,7 @@ Provide actionable macOS diagnostics and safe, non-destructive upgrades with com
 - 12h \`LaunchAgent\` uses GitHub API \`If-None-Match\` ETag and writes \`update-available.json\` without silent installs.
 
 ## References
-- \`docs/decisions/001-formula-over-cask.md\`, \`docs/versioning.md\`"
+- \`docs/decisions/001-formula-over-cask.md\`, \`manual/05-roadmap-and-versioning.md\`"
 
 ensure_issue "v0.1.0" "roadmap,upstream-sync,adapter:theme" \
   "(parity) Implement shikkui-sync Tier-1 classifier, theme sync, and security verifier" \
@@ -492,7 +492,7 @@ Deliver safe, repeatable user state upgrades across releases without breaking cu
 - Integration tests verify idempotent re-runs, exit-75 deferral, and rollback recovery.
 
 ## References
-- \`docs/versioning.md\`, \`default/compat-matrix.json\`"
+- \`manual/05-roadmap-and-versioning.md\`, \`default/compat-matrix.json\`"
 
 ensure_issue "v1.0.0" "roadmap,enhancement,adapter:cli" \
   "(feat-req) Implement optional signed ShikkuiHelpers.app and notarized Homebrew Cask" \
@@ -569,6 +569,6 @@ Finalize documentation, parity verification against Omarchy \`v4.6.3\`, and comm
 - \`v1.0.0\` tag published via \`release.yml\`, verified with fresh \`brew install kovriyich/tap/shikkui\`, and ready to unfreeze \`v1.1.0\` upstream bump.
 
 ## References
-- \`docs/versioning.md\`, \`docs/decisions/004-baseline-v463-and-milestones.md\`"
+- \`manual/05-roadmap-and-versioning.md\`, \`docs/decisions/004-baseline-v463-and-milestones.md\`"
 
 printf 'Done seeding %s (dry_run=%s).\n' "$REPO" "$DRY_RUN"

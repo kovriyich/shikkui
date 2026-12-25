@@ -2,7 +2,7 @@
 
 Keep changes small, focused on one real problem, and verified on real macOS hardware.
 
-Before proposing new features, check the active [GitHub Milestones](https://github.com/kovriyich/shikkui/milestones) and the [Honest macOS boundaries](README.md#honest-macos-boundaries) section of the README. Milestones and Issues are the single source of truth for what is planned.
+Before proposing new features, check the active [GitHub Milestones](https://github.com/kovriyich/shikkui/milestones) and [Honest macOS Boundaries](manual/03-macos-boundaries.md). Milestones and Issues are the single source of truth for what is planned.
 
 ## Issue and PR conventions
 

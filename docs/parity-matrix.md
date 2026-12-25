@@ -1,8 +1,8 @@
 # Parity Matrix vs. `omacom/omarchy` `v4.6.3`
 
-This table tracks every subsystem in `omacom/omarchy` `v4.6.3` (`quattro` baseline `6d6d3af9b7`) against its native macOS equivalent in `shikkui` with System Integrity Protection (SIP) enabled.
+This table tracks every subsystem in `omacom/omarchy` `v4.6.3` (`quattro` baseline `6d6d3af9b7`) against its native macOS equivalent in `shikkui` with System Integrity Protection (SIP) enabled. For the high-level explanation of SIP boundaries, see [Honest macOS Boundaries](../manual/03-macos-boundaries.md).
 
-Target milestones match [GitHub Milestones](https://github.com/kovriyich/shikkui/milestones). Once `shikkui-sync parity render` is active, the table between the markers below is kept up to date automatically.
+Target milestones match [GitHub Milestones](https://github.com/kovriyich/shikkui/milestones) (see [Roadmap & Versioning](../manual/05-roadmap-and-versioning.md)). Once `shikkui-sync parity render` is active, the table between the markers below is kept up to date automatically.
 
 ## Status Legend
 

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) (our single source of truth for the roadmap) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) before filing.
+        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) (our single source of truth for the roadmap) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md) before filing.
         Requests already scheduled in a milestone or requiring SIP disable will be closed as `not_planned`.
   - type: textarea
     id: problem
@@ -29,5 +29,5 @@ body:
       options:
         - label: I checked open [Milestones](https://github.com/kovriyich/shikkui/milestones) and this is not already planned.
           required: true
-        - label: I checked [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries) and this works with SIP enabled.
+        - label: I checked [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md) and this works with SIP enabled.
           required: true

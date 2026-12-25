@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/kovriyich/shikkui/milestones
     about: Check planned releases (v0.1.0, v0.5.0, v1.0.0, v1.1.0) before requesting a feature
   - name: Honest macOS boundaries (Non-Goals)
-    url: https://github.com/kovriyich/shikkui/blob/main/README.md#honest-macos-boundaries
+    url: https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md
     about: Review what macOS blocks with SIP enabled before filing a bug or request
   - name: Ideas & general discussions
     url: https://github.com/kovriyich/shikkui/discussions/categories/ideas

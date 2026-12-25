@@ -37,7 +37,7 @@ jobs:
 
       - name: Lint GitHub workflows (actionlint + shellcheck) & YAML/JSON manifests
         run: |
-          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
+          GOTOOLCHAIN=auto go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -color
           sudo apt-get update -qq && sudo apt-get install -y -qq yamllint
           yamllint -d "{extends: relaxed, rules: {line-length: disable}}" upstream/parity-matrix.yaml .github/ .goreleaser.yaml
           jq empty upstream/lock.json default/compat-matrix.json

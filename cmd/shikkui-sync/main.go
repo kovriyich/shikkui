@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
+	"github.com/kovriyich/shikkui/internal/state"
 	"github.com/kovriyich/shikkui/internal/version"
 )
 
@@ -38,7 +40,7 @@ func run(args []string, stdout, stderr io.Writer, getenv func(string) string, cw
 		printUsage(stdout)
 		return 0
 	case "version", "--version", "-v":
-		compat := version.FindOmarchyCompat(getenv("SHIKKUI_SHARE_DIR"), cwd, exePath)
+		compat := findOmarchyCompat(getenv, cwd, exePath)
 		_, _ = fmt.Fprintln(stdout, version.FormatFor("shikkui-sync", version.Version, version.Commit, version.Date, compat))
 		return 0
 	}
@@ -69,4 +71,12 @@ Commands:
   version          Print shikkui-sync version information
   help             Show this help message
 `)
+}
+
+func findOmarchyCompat(getenv func(string) string, cwd, exePath string) string {
+	shareDir, err := state.FindShareDir(getenv, cwd, exePath)
+	if err != nil {
+		return ""
+	}
+	return version.ReadOmarchyCompat(filepath.Join(shareDir, "upstream", "lock.json"))
 }

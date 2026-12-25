@@ -2,24 +2,19 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"strings"
 
+	"github.com/kovriyich/shikkui/internal/router"
+	"github.com/kovriyich/shikkui/internal/state"
 	"github.com/kovriyich/shikkui/internal/version"
 )
 
-const milestonesURL = "https://github.com/kovriyich/shikkui/milestones"
-
-var plannedCommands = map[string]bool{
-	"install":   true,
-	"update":    true,
-	"rollback":  true,
-	"uninstall": true,
-	"doctor":    true,
-	"theme":     true,
-	"setup":     true,
-}
+var milestonesURL = router.MilestonesURL
 
 func main() {
 	cwd, _ := os.Getwd()
@@ -28,50 +23,59 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer, getenv func(string) string, cwd, exePath string) int {
-	if len(args) == 0 {
-		printUsage(stdout)
+	tree := commandTree()
+	res, err := router.Resolve(tree, args)
+	if err != nil {
+		var unknown *router.UnknownCommandError
+		if errors.As(err, &unknown) {
+			prefix := "shikkui"
+			if len(unknown.Path) > 0 {
+				prefix += " " + strings.Join(unknown.Path, " ")
+			}
+			_, _ = fmt.Fprintf(stderr, "%s: %s\n\n", prefix, unknown)
+			router.WriteHelp(stderr, router.Result{Node: unknown.Node, Path: unknown.Path})
+			return 1
+		}
+		_, _ = fmt.Fprintf(stderr, "shikkui: %v\n", err)
+		return 1
+	}
+
+	if len(args) == 0 || res.Help || (res.Node == tree && len(res.Path) == 0) {
+		if res.JSON {
+			if err := router.WriteJSON(stdout, res); err != nil {
+				_, _ = fmt.Fprintf(stderr, "shikkui: %v\n", err)
+				return 1
+			}
+		} else {
+			router.WriteHelp(stdout, res)
+		}
 		return 0
 	}
 
-	cmd := args[0]
-	switch cmd {
-	case "help", "--help", "-h":
-		printUsage(stdout)
-		return 0
-	case "version", "--version", "-v":
-		compat := version.FindOmarchyCompat(getenv("SHIKKUI_SHARE_DIR"), cwd, exePath)
-		_, _ = fmt.Fprintln(stdout, version.Format(compat))
-		return 0
-	}
-
-	if plannedCommands[cmd] {
-		_, _ = fmt.Fprintf(stderr, "shikkui %s: not implemented yet — track progress at %s\n", cmd, milestonesURL)
+	if res.Node.Status == router.StatusPlanned {
+		label := "shikkui"
+		if len(res.Path) > 0 {
+			label += " " + strings.Join(res.Path, " ")
+		}
+		_, _ = fmt.Fprintf(stderr, "%s: not implemented yet — track progress at %s\n", label, milestonesURL)
 		return 2
 	}
 
-	_, _ = fmt.Fprintf(stderr, "shikkui: unknown command %q\n\n", cmd)
-	printUsage(stderr)
-	return 1
+	switch res.Path[0] {
+	case "version":
+		compat := findOmarchyCompat(getenv, cwd, exePath)
+		_, _ = fmt.Fprintln(stdout, version.Format(compat))
+		return 0
+	default:
+		router.WriteHelp(stdout, res)
+		return 0
+	}
 }
 
-func printUsage(w io.Writer) {
-	_, _ = fmt.Fprint(w, `shikkui — native macOS desktop orchestrator inspired by Omarchy
-
-Usage:
-  shikkui <command> [arguments]
-
-Commands:
-  install      Install and configure the orchestrated macOS desktop stack
-  update       Update shikkui, pinned defaults, and migrations safely
-  rollback     Restore a pre-update or pre-install snapshot
-  uninstall    Remove shikkui-managed config and restore original macOS defaults
-  doctor       Diagnose TCC permissions, Secure Input, fonts, and tool health
-  theme        List, preview, install, and atomically switch themes
-  setup        Configure WM, status bar, launcher, and keymap profiles
-  version      Print shikkui and upstream Omarchy compatibility versions
-  help         Show this help message
-
-Roadmap:
-  https://github.com/kovriyich/shikkui/milestones
-`)
+func findOmarchyCompat(getenv func(string) string, cwd, exePath string) string {
+	shareDir, err := state.FindShareDir(getenv, cwd, exePath)
+	if err != nil {
+		return ""
+	}
+	return version.ReadOmarchyCompat(filepath.Join(shareDir, "upstream", "lock.json"))
 }

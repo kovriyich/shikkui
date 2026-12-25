@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 )
 
@@ -80,26 +79,4 @@ func ReadOmarchyCompat(lockPath string) string {
 		return v
 	}
 	return strings.TrimSpace(m.BaselineTag)
-}
-
-// FindOmarchyCompat searches candidate locations for upstream/lock.json and returns
-// the pinned Omarchy target release, or an empty string if none is found.
-func FindOmarchyCompat(shareDir, cwd, exePath string) string {
-	var candidates []string
-	if d := strings.TrimSpace(shareDir); d != "" {
-		candidates = append(candidates, filepath.Join(d, "upstream", "lock.json"))
-	}
-	if d := strings.TrimSpace(cwd); d != "" {
-		candidates = append(candidates, filepath.Join(d, "upstream", "lock.json"))
-	}
-	if p := strings.TrimSpace(exePath); p != "" {
-		exeDir := filepath.Dir(p)
-		candidates = append(candidates, filepath.Join(exeDir, "..", "share", "shikkui", "upstream", "lock.json"))
-	}
-	for _, path := range candidates {
-		if compat := ReadOmarchyCompat(path); compat != "" {
-			return compat
-		}
-	}
-	return ""
 }

@@ -80,7 +80,7 @@ func TestFormatUsesPackageVars(t *testing.T) {
 	}
 }
 
-func TestReadAndFindOmarchyCompat(t *testing.T) {
+func TestReadOmarchyCompat(t *testing.T) {
 	shareDir := t.TempDir()
 	lockDir := filepath.Join(shareDir, "upstream")
 	if err := os.MkdirAll(lockDir, 0o755); err != nil {
@@ -97,10 +97,6 @@ func TestReadAndFindOmarchyCompat(t *testing.T) {
 		t.Fatalf("ReadOmarchyCompat() = %q, want %q", got, "v4.6.3")
 	}
 
-	if got := FindOmarchyCompat(shareDir, "", ""); got != "v4.6.3" {
-		t.Fatalf("FindOmarchyCompat(shareDir) = %q, want %q", got, "v4.6.3")
-	}
-
 	// Fallback to baseline_tag if omarchy_compat.target_release is absent.
 	baselineOnly := `{"baseline_tag":"v4.6.3"}`
 	if err := os.WriteFile(lockPath, []byte(baselineOnly), 0o644); err != nil {
@@ -111,7 +107,7 @@ func TestReadAndFindOmarchyCompat(t *testing.T) {
 	}
 
 	// Missing file returns empty string.
-	if got := FindOmarchyCompat(t.TempDir(), t.TempDir(), ""); got != "" {
-		t.Fatalf("FindOmarchyCompat(empty) = %q, want empty", got)
+	if got := ReadOmarchyCompat(filepath.Join(filepath.Dir(lockDir), "missing", "lock.json")); got != "" {
+		t.Fatalf("ReadOmarchyCompat(missing) = %q, want empty", got)
 	}
 }

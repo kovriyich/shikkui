@@ -193,13 +193,14 @@ ensure_issue "v0.1.0" "roadmap,upstream-sync,adapter:theme" \
 Compile all official Omarchy \`colors.toml\` + \`shell.toml\` themes from the pinned baseline and live-retheme core macOS apps without restarts.
 
 ## Scope
-- \`internal/adapters/theme/\`, \`default/themes/\`, \`default/themed/\`, \`default/themed-macos/\`
+- \`internal/adapters/theme/\`, \`default/themes/\`, \`default/themes-shikkui/shikkui/\`, \`default/themed/\`, \`default/themed-macos/\`
 
 ## Depends on
 - \`(feat-req) Implement CLI router and 3-tier XDG layout\`
 
 ## Definition of Done
 - Single-pass compiler supports \`{{ key }}\`, \`_strip\`, \`_rgb\`, \`mix\`, and \`gradient_start\`.
+- Ships \`shikkui\`'s own signature default theme (\`shikkui\`, standard Omarchy \`colors.toml\` + \`shell.toml\` + wallpaper format) under \`default/themes-shikkui/shikkui/\`, protected from upstream sync prune and applied by default on \`shikkui install\` alongside all synced Omarchy themes (palette and aesthetics to be groomed when picking up this issue).
 - Community theme installs enforce \`INSTALLED_THEME_DENIED\` (strip symlinks, \`*.lua\`, terminal configs, \`vscode.json\`) with adversarial unit tests.
 - Live targets work: AppleScript \`System Events -> every desktop\` wallpaper + readback, Dark/Light mode, Ghostty BSD \`pkill -SIGUSR2 -x ghostty\` + optional OSC, Chrome/Brave \`--refresh-platform-policy\`, Neovim \`SIGUSR1\`, tmux, btop, VS Code.
 

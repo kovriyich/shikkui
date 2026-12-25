@@ -19,7 +19,7 @@ jobs:
       contains(github.event.issue.labels.*.name, 'tier-2-port') &&
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
       github.actor != 'shikkui-sync-bot[bot]'
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - id: app_token
         uses: actions/create-github-app-token@v3

@@ -59,7 +59,7 @@ jobs:
   sync:
     needs: detect
     if: needs.detect.outputs.should_sync == 'true'
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - id: app_token
         uses: actions/create-github-app-token@v3

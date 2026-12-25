@@ -57,7 +57,7 @@ fi
 has_line() {
   local haystack="$1"
   local needle="$2"
-  [[ -n "$haystack" ]] && printf '%s\n' "$haystack" | grep -Fxq -- "$needle"
+  [[ -n "$haystack" ]] && grep -Fxq -- "$needle" <<<"$haystack"
 }
 
 ensure_label() {

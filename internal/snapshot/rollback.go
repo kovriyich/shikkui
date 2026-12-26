@@ -71,6 +71,9 @@ func (m *Manager) rollbackToPreInstall() error {
 	if err := m.revertToBaseline(pre, preDir, active); err != nil {
 		return err
 	}
+	if err := m.restoreWallpaper(pre.Manifest.Wallpaper); err != nil {
+		return err
+	}
 	if err := m.saveManifest(emptyManifest()); err != nil {
 		return err
 	}
@@ -467,6 +470,17 @@ func (m *Manager) restorePointInTimeSurface(target Snapshot, targetDir string, a
 			return err
 		}
 	}
+
+	// Wallpaper: revert if the active state tracked a wallpaper this point in
+	// time did not yet have.
+	if active.Wallpaper != nil && target.Manifest.Wallpaper == nil {
+		if preErr != nil {
+			return fmt.Errorf("restore pre-install wallpaper: %w", preErr)
+		}
+		if err := m.restoreWallpaper(pre.Manifest.Wallpaper); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -487,7 +501,7 @@ func (m *Manager) Uninstall(restore bool) error {
 			if err != nil {
 				return err
 			}
-			if len(active.Files) > 0 || len(active.ManagedBlocks) > 0 || len(active.LaunchAgents) > 0 || len(active.Defaults) > 0 {
+			if len(active.Files) > 0 || len(active.ManagedBlocks) > 0 || len(active.LaunchAgents) > 0 || len(active.Defaults) > 0 || active.Wallpaper != nil {
 				return preErr
 			}
 		}

@@ -8,11 +8,13 @@ Plenty of us love that idea and still live on macOS. Maybe your laptop is manage
 
 That is why `shikkui` exists.
 
-The name comes from traditional Japanese lime plaster (*shikkui*) — the matte mineral finish laid across separate walls and joints until the whole room reads as one calm, unified surface. `shikkui` does the same thing for macOS. It doesn't try to turn macOS into Linux, and it doesn't ask you to tear down Apple's security model. It takes the best open-source macOS tools and finishes them into one cohesive system compatible with Omarchy's themes, menus, and muscle memory.
+The name comes from traditional Japanese lime plaster (*shikkui*) — the matte mineral finish laid across separate walls and joints until the whole room reads as one calm, unified surface. `shikkui` does the same thing for macOS. It doesn't try to turn macOS into Linux, and it doesn't ask you to tear down Apple's security model. It takes the best open-source macOS tools and finishes them into one cohesive desktop that speaks Omarchy's themes, menus, and muscle memory while keeping a personality of its own.
 
-## Three beliefs behind everything here
+## Four beliefs behind everything here
 
-**Cohesion over configuration.** You shouldn't have to edit twelve config files to switch from Tokyo Night to Gruvbox or Catppuccin Latte. Pick a theme once and everything moves together — terminal, editor, status bar, borders, launcher, browser, wallpaper, and Light or Dark mode. Your own overrides live in `~/.config/shikkui/` and stay yours.
+**Inspired by Omarchy, not limited to cloning it.** Omarchy sets the aesthetic bar and gives us a shared contract for themes, menus, and keyboard habits. Beyond that, `shikkui` is its own desktop — shipping with its own signature default theme and happily adopting original ideas and macOS-native strengths (Apple Silicon MLX models, Touch ID, Quick Look previews, native `.app` Web Apps) wherever they make daily work better.
+
+**Cohesion over configuration.** You shouldn't have to edit twelve config files to switch from `shikkui`'s default theme to Tokyo Night, Gruvbox, or Catppuccin Latte. Pick a theme once and everything moves together — terminal, editor, status bar, borders, launcher, browser, wallpaper, and Light or Dark mode. Your own overrides live in `~/.config/shikkui/` and stay yours.
 
 **Orchestrate, don't fork.** Maintaining a private fork of a window manager or a status bar on macOS is how good projects burn out. Great native open-source tools already exist. `shikkui` sits above them as a thin Go CLI and adapter layer so they feel like one product, and so swapping a backend when a new macOS release breaks a private API takes one command instead of a rewrite.
 

@@ -2,14 +2,14 @@
 
 ## Where `shikkui` is right now
 
-`shikkui` is in active `0.x` development. Rather than chasing every weekly commit on `omacom/omarchy` while the core is still being built, we pin our target upstream baseline in `upstream/lock.json` all the way through `v1.0.0`. Newer upstream releases are triaged cleanly into `v1.1.0` so our goalposts never drift mid-milestone.
+`shikkui` is in active `0.x` development. Upstream `omacom/omarchy` is our compatibility baseline, not a cap on what `shikkui` can become: milestones combine Omarchy parity with `shikkui`'s own personality (starting with its signature default theme) and original macOS-native ideas. Rather than chasing every weekly upstream commit while the core is still being built, the target Omarchy baseline is pinned in `upstream/lock.json` through `v1.0.0`, and newer upstream releases are triaged cleanly into `v1.1.0` so goalposts never drift mid-milestone.
 
 The live roadmap lives in [GitHub Milestones](https://github.com/kovriyich/shikkui/milestones) — there is no separate roadmap document to go stale:
 
-- **`v0.1.0` — Core MVP:** CLI router, 3-tier layout, pre-flight snapshot, SHA-256 drift detection, rollback and `uninstall --restore`, theme compiler, AeroSpace + JankyBorders, StableBar, Vicinae (`omarchy-menu.jsonc`), Ghostty Quake console, non-root `Right-Cmd` Super profile, `doctor`, `update`, and Tier-1 upstream theme sync.
+- **`v0.1.0` — Core MVP:** CLI router, 3-tier layout, pre-flight snapshot, SHA-256 drift detection, rollback and `uninstall --restore`, theme compiler (shipping `shikkui`'s own default theme alongside synced Omarchy themes), AeroSpace + JankyBorders, StableBar, Vicinae (`omarchy-menu.jsonc`), Ghostty Quake console, non-root `Right-Cmd` Super profile, `doctor`, `update`, and Tier-1 upstream theme sync.
 - **`v0.5.0` — Full Workflow Parity:** OmniWM and Rift adapters (dwindle, floating, scrolling), `CapsLock` Super profile, native WebApp `.app` bundles with themed icons, local AI (Ollama/MLX) and voice (Handy/Omavoice), capture stack, SketchyBar and `fzf` fallbacks, and Tier-2 triage automation.
 - **`v1.0.0` — GA & Polish:** Idempotent migrations engine, optional Developer ID-signed `ShikkuiHelpers.app` Cask (CoreWLAN Wi-Fi and video wallpapers), interactive macOS Privacy onboarding, multi-monitor/notch/non-US keyboard certification, and GA release.
-- **`v1.1.0` — First Post-GA Baseline Bump:** Pulls in the deferred upstream `omacom/omarchy` parity queue once `v1.0.0` is solid.
+- **`v1.1.0` — Post-GA Baseline Bump & Beyond:** Pulls in the deferred upstream `omacom/omarchy` parity queue alongside original `shikkui` features and macOS-native improvements once `v1.0.0` is solid.
 
 ## Versioning
 
@@ -33,7 +33,7 @@ Before `v1.0.0`:
 Once `v1.0.0` ships:
 
 - **Major (`X.0.0`)** — breaking config/adapter contracts or a major upstream architectural leap.
-- **Minor (`X.Y.0`)** — new adapters, new Omarchy feature-release parity (`v1.1.0` and beyond), and backwards-compatible commands.
+- **Minor (`X.Y.0`)** — new adapters, original `shikkui` features, new Omarchy feature-release parity (`v1.1.0` and beyond), and backwards-compatible commands.
 - **Patch (`X.Y.Z`)** — bug fixes, macOS compatibility fixes, and zero-touch theme or template syncs.
 
 ### Prereleases and channels

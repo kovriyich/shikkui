@@ -509,3 +509,97 @@ func TestValidateManagedPathTCC(t *testing.T) {
 		}
 	})
 }
+
+func TestResolveUser(t *testing.T) {
+	home := t.TempDir()
+	homeCanonical := canonical(t, home)
+
+	paths, err := ResolveUser(envFunc(map[string]string{HomeEnv: home}))
+	if err != nil {
+		t.Fatalf("ResolveUser() error = %v", err)
+	}
+	if paths.ShareDir() != "" {
+		t.Fatalf("ResolveUser().ShareDir() = %q, want empty", paths.ShareDir())
+	}
+	if paths.HomeDir() != homeCanonical {
+		t.Fatalf("HomeDir() = %q, want %q", paths.HomeDir(), homeCanonical)
+	}
+	if want := filepath.Join(homeCanonical, ".config", "shikkui"); paths.ConfigDir() != want {
+		t.Fatalf("ConfigDir() = %q, want %q", paths.ConfigDir(), want)
+	}
+	if want := filepath.Join(homeCanonical, ".local", "state", "shikkui"); paths.StateDir() != want {
+		t.Fatalf("StateDir() = %q, want %q", paths.StateDir(), want)
+	}
+
+	t.Run("XDG overrides apply", func(t *testing.T) {
+		root := t.TempDir()
+		configBase := filepath.Join(root, "cfg")
+		stateBase := filepath.Join(root, "st")
+		got, err := ResolveUser(envFunc(map[string]string{
+			HomeEnv:   home,
+			ConfigEnv: configBase,
+			StateEnv:  stateBase,
+		}))
+		if err != nil {
+			t.Fatalf("ResolveUser() error = %v", err)
+		}
+		if want := filepath.Join(canonical(t, root), "cfg", "shikkui"); got.ConfigDir() != want {
+			t.Fatalf("ConfigDir() = %q, want %q", got.ConfigDir(), want)
+		}
+		if want := filepath.Join(canonical(t, root), "st", "shikkui"); got.StateDir() != want {
+			t.Fatalf("StateDir() = %q, want %q", got.StateDir(), want)
+		}
+	})
+
+	t.Run("HOME unset, empty, or relative errors", func(t *testing.T) {
+		for _, env := range []map[string]string{{}, {HomeEnv: ""}, {HomeEnv: "relative/home"}} {
+			if _, err := ResolveUser(envFunc(env)); err == nil {
+				t.Fatalf("ResolveUser(%v) succeeded, want error", env)
+			}
+		}
+	})
+
+	t.Run("TCC protected directories rejected", func(t *testing.T) {
+		for _, env := range []map[string]string{
+			{HomeEnv: home, ConfigEnv: filepath.Join(home, "Documents", "cfg")},
+			{HomeEnv: home, StateEnv: filepath.Join(home, "Desktop", "state")},
+			{HomeEnv: home, StateEnv: filepath.Join(home, "Downloads", "state")},
+		} {
+			if _, err := ResolveUser(envFunc(env)); !errors.Is(err, ErrProtectedPath) {
+				t.Fatalf("ResolveUser(%v) error = %v, want ErrProtectedPath", env, err)
+			}
+		}
+	})
+
+	t.Run("symlinked home canonicalized", func(t *testing.T) {
+		root := t.TempDir()
+		realHome := filepath.Join(root, "real-home")
+		if err := os.MkdirAll(realHome, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		linkHome := filepath.Join(root, "link-home")
+		if err := os.Symlink(realHome, linkHome); err != nil {
+			t.Fatal(err)
+		}
+		got, err := ResolveUser(envFunc(map[string]string{HomeEnv: linkHome}))
+		if err != nil {
+			t.Fatalf("ResolveUser() error = %v", err)
+		}
+		if want := canonical(t, realHome); got.HomeDir() != want {
+			t.Fatalf("HomeDir() = %q, want %q", got.HomeDir(), want)
+		}
+	})
+
+	t.Run("ignores broken share override", func(t *testing.T) {
+		got, err := ResolveUser(envFunc(map[string]string{
+			HomeEnv:  home,
+			ShareEnv: filepath.Join(t.TempDir(), "missing"),
+		}))
+		if err != nil {
+			t.Fatalf("ResolveUser() error = %v", err)
+		}
+		if got.ShareDir() != "" {
+			t.Fatalf("ShareDir() = %q, want empty", got.ShareDir())
+		}
+	})
+}

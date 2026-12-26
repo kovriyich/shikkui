@@ -67,7 +67,7 @@ func TestRunVersion(t *testing.T) {
 }
 
 func TestRunPlannedCommands(t *testing.T) {
-	for _, cmd := range []string{"install", "update", "rollback", "uninstall", "doctor", "theme", "setup"} {
+	for _, cmd := range []string{"install", "update", "doctor", "theme", "setup"} {
 		t.Run(cmd, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
 			code := run([]string{cmd}, &stdout, &stderr, func(string) string { return "" }, "", "")

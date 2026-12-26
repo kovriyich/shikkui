@@ -1,0 +1,33 @@
+# Canonical background and foreground intentionally conflict with legacy
+# short names and ANSI color0/color7 to verify canonical precedence.
+background = "#202020"
+bg = "#111111"
+color0 = "#010101"
+
+foreground = "#d0d0d0"
+fg = "#eeeeee"
+color7 = "#c0c0c0"
+
+# Legacy ANSI palette.
+color1 = "#aa0000"
+color2 = "#00aa00"
+color3 = "#aaaa00"
+color4 = "#0000aa"
+color5 = "#aa00aa"
+color6 = "#00aaaa"
+color8 = "#555555"
+color9 = "#ff5555"
+color10 = "#55ff55"
+color11 = "#ffff55"
+color12 = "#5555ff"
+color13 = "#ff55ff"
+color14 = "#55ffff"
+color15 = "#f0f0f0"
+
+# Legacy short names where the canonical key is absent.
+dark_bg = "#1c1c1c"
+darker_bg = "#181818"
+lighter_bg = "#2a2a2a"
+dark_fg = "#808080"
+light_fg = "#ddddee"
+bright_fg = "#ffffff"

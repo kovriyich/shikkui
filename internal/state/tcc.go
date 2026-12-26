@@ -93,6 +93,13 @@ func validateAgainstRoots(path string, roots []string) error {
 	return nil
 }
 
+// ResolvePath canonicalizes a filesystem path component-by-component,
+// expanding symlinks (including dangling ones) and normalizing missing
+// trailing components without requiring them to exist.
+func ResolvePath(path string) (string, error) {
+	return resolvePath(path)
+}
+
 func resolvePath(path string) (string, error) {
 	if path == "" {
 		wd, err := os.Getwd()

@@ -61,11 +61,22 @@ func run(args []string, stdout, stderr io.Writer, getenv func(string) string, cw
 		return 2
 	}
 
+	if res.JSON {
+		_, _ = fmt.Fprintln(stderr, "shikkui: --json is only supported with --help")
+		return 1
+	}
+
 	switch res.Path[0] {
 	case "version":
 		compat := findOmarchyCompat(getenv, cwd, exePath)
 		_, _ = fmt.Fprintln(stdout, version.Format(compat))
 		return 0
+	case "refresh-config":
+		return runRefreshConfig(res.Args, stdout, stderr, getenv, cwd, exePath)
+	case "rollback":
+		return runRollback(res.Args, stdout, stderr, getenv)
+	case "uninstall":
+		return runUninstall(res.Args, stdout, stderr, getenv)
 	default:
 		router.WriteHelp(stdout, res)
 		return 0

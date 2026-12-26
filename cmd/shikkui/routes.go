@@ -28,18 +28,18 @@ func commandTree() *router.Node {
 			planned("update",
 				"Update shikkui, pinned defaults, and migrations safely",
 				"shikkui update"),
-			planned("rollback",
+			implemented("rollback",
 				"Restore a pre-update or pre-install snapshot",
-				"shikkui rollback"),
-			planned("uninstall",
+				"shikkui rollback [id] [--list]"),
+			implemented("uninstall",
 				"Remove shikkui-managed config and restore original macOS defaults",
-				"shikkui uninstall"),
+				"shikkui uninstall [--restore]"),
 			planned("doctor",
 				"Diagnose TCC permissions, Secure Input, fonts, and tool health",
 				"shikkui doctor"),
-			planned("refresh-config",
+			implemented("refresh-config",
 				"Re-render managed configs from current settings and defaults",
-				"shikkui refresh-config"),
+				"shikkui refresh-config <path> [--dry-run]"),
 			planned("menu",
 				"Open the hierarchical Omarchy-style menu",
 				"shikkui menu"),
@@ -95,6 +95,16 @@ func commandTree() *router.Node {
 					"shikkui webapp remove <name>"),
 			),
 		},
+	}
+}
+
+func implemented(name, summary, usage string, children ...*router.Node) *router.Node {
+	return &router.Node{
+		Name:     name,
+		Summary:  summary,
+		Usage:    usage,
+		Status:   router.StatusImplemented,
+		Children: children,
 	}
 }
 

@@ -208,7 +208,6 @@ func TestNestedCommandsAndUnknowns(t *testing.T) {
 		{"theme"},
 		{"theme", "set", "tokyo-night"},
 		{"webapp", "create", "mail", "https://mail.example"},
-		{"refresh-config"},
 		{"menu"},
 	}
 	for _, args := range planned {

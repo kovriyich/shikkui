@@ -47,6 +47,22 @@ func Resolve(getenv func(string) string, cwd, exePath string) (Paths, error) {
 		return Paths{}, err
 	}
 
+	paths, err := ResolveUser(getenv)
+	if err != nil {
+		return Paths{}, err
+	}
+	paths.shareDir = shareDir
+	return paths, nil
+}
+
+// ResolveUser computes only the user-owned tiers (ConfigDir and StateDir)
+// from HOME and XDG settings, applying the same symlink and TCC guards as
+// Resolve. ShareDir is left empty so recovery commands work without pkgshare.
+func ResolveUser(getenv func(string) string) (Paths, error) {
+	if getenv == nil {
+		getenv = os.Getenv
+	}
+
 	home := strings.TrimSpace(getenv(HomeEnv))
 	if home == "" {
 		return Paths{}, errors.New("HOME is not set")
@@ -90,7 +106,6 @@ func Resolve(getenv func(string) string, cwd, exePath string) (Paths, error) {
 	}
 
 	return Paths{
-		shareDir:       shareDir,
 		configDir:      configDir,
 		stateDir:       stateDir,
 		homeDir:        home,
@@ -157,6 +172,9 @@ func (p Paths) ConfigDir() string { return p.configDir }
 
 // StateDir returns the canonical Tier 3 runtime state directory.
 func (p Paths) StateDir() string { return p.stateDir }
+
+// HomeDir returns the canonical user home directory used to resolve tiers.
+func (p Paths) HomeDir() string { return p.homeDir }
 
 // ConfigPath joins path elements beneath the Tier 2 configuration directory.
 func (p Paths) ConfigPath(elem ...string) string {

@@ -11,7 +11,3 @@
      Never commit PR-only screenshots or recordings to the repo.
      If nothing on screen changes, one line is enough:
      No visible change: <reason> -->
-
-## Checklist
-- [ ] I have personally reviewed every changed line and can explain it.
-- [ ] Commits contain no AI `Co-Authored-By:` trailers (see `CONTRIBUTING.md`).

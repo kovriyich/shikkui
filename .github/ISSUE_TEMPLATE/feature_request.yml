@@ -1,13 +1,13 @@
 name: Feature Request
-description: Request a focused feature with clear real-world impact
+description: Request a focused feature or original macOS-native idea (including ideas beyond Omarchy)
 title: "(feat-req) "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) (our single source of truth for the roadmap) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md) before filing.
-        Requests already scheduled in a milestone or requiring SIP disable will be closed as `not_planned`.
+        Check [Milestones](https://github.com/kovriyich/shikkui/milestones) (the live roadmap) and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md) before filing.
+        Original ideas that go beyond Omarchy are welcome. Requests already scheduled in a milestone or requiring SIP disable will be closed as `not_planned`.
   - type: textarea
     id: problem
     attributes:

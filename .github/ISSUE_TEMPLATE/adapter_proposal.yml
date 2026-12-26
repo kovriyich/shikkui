@@ -22,10 +22,10 @@ body:
     validations:
       required: true
   - type: textarea
-    id: ownership
+    id: motivation
     attributes:
-      label: Maintenance commitment
-      description: Why existing adapters do not cover this use case, and who will maintain it across macOS upgrades?
+      label: Why this tool?
+      description: Why existing adapters do not cover this use case, and what makes this upstream tool actively maintained and reliable across macOS upgrades?
     validations:
       required: true
   - type: checkboxes

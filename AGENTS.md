@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Concise engineering briefing for human contributors and fresh coding-agent sessions working in `kovriyich/shikkui`.
+Concise engineering briefing for working in `kovriyich/shikkui` (author and fresh coding-agent sessions).
 
 ## Stateless Session Workflow
 
@@ -16,16 +16,16 @@ Start every session clean and narrowly scoped:
 - **Homebrew Formula over unsigned Cask in `v0.1`:** Homebrew removed `--no-quarantine` (`#23363`) and blocks unsigned Casks via Gatekeeper, whereas a Formula never sets `com.apple.quarantine` and Go auto ad-hoc signs `darwin/arm64`. Because GoReleaser deprecated `brews:`, `release.yml` publishes `Formula/shikkui.rb` to `kovriyich/homebrew-tap` directly; Cask arrives only in `v1.0.0` with Developer ID signing and `notarytool`.
 - **Zero custom TCC binaries in `v0.1`:** Local ad-hoc or free `Apple Development` signing causes TCC amnesia across upgrades (broke on macOS 26.3 in `omacosy`) and forces ~12 GB Xcode installs. All Privacy grants in `v0.1` belong to already-notarized upstream apps; keep `native-helpers/` empty until `v1.0.0` and `<2,000 LOC` total once added.
 - **Orchestrate, don't fork:** Compose external macOS tools behind strict Go adapter interfaces (`WM`, `Bar`, `Launcher`, `ThemeTarget`, `Keymap`, `Voice`) instead of forking WMs or bars (avoiding `omacchiato`-style burnout and preserving clean MIT/GPL process boundaries).
-- **Pinned upstream baseline & Milestones as sole roadmap:** Target the pinned `omacom/omarchy` baseline recorded in `upstream/lock.json` through `v1.0.0`, routing newer upstream releases automatically into the `v1.1.0` Milestone. GitHub Milestones and Issues are the single source of truth for the roadmap — never add a separate Markdown roadmap file.
+- **Pinned upstream baseline & Milestones as sole roadmap:** Target the pinned `omacom/omarchy` baseline recorded in `upstream/lock.json` through `v1.0.0`, routing newer upstream releases automatically into the `v1.1.0` Milestone, while shipping `shikkui`'s own default theme and original macOS-native improvements alongside Omarchy parity. GitHub Milestones and Issues are the single source of truth for the roadmap — never add a separate Markdown roadmap file.
 
 ## Repository Layout
 
 - `cmd/shikkui/` — user CLI entry point (`version`, `install`, `update`, `rollback`, `uninstall`, `doctor`, `theme`, `setup`).
-- `cmd/shikkui-sync/` — CI and maintainer tool for upstream `omacom/omarchy` sync, security checks, and parity rendering.
+- `cmd/shikkui-sync/` — CI and sync tool for upstream `omacom/omarchy` sync, security checks, and parity rendering.
 - `internal/version/` — build version metadata injected via `-ldflags` (`Version`, `Commit`, `Date`).
 - `internal/adapters/` — strict adapter interfaces (`WM`, `Bar`, `Launcher`, `ThemeTarget`, `Keymap`, `Voice`) and implementations.
 - `internal/{drift,snapshot,doctor,migrate,state,theme}/` — 3-tier config state, SHA-256 drift, rollback, and migrations (added per milestone issue).
-- `default/` — immutable package defaults (`compat-matrix.json`, templates, synced themes/icons/menus).
+- `default/` — immutable package defaults (`compat-matrix.json`, templates, `shikkui`'s own default theme, and synced Omarchy themes/icons/menus).
 - `upstream/` — `lock.json` (pinned upstream baseline) and `parity-matrix.yaml` classifier.
 - `tests/integration/` — sandboxed macOS integration suite (`//go:build integration`).
 - `manual/` — end-user manual (`01-welcome.md` through `05-roadmap-and-versioning.md`).
@@ -63,12 +63,12 @@ shellcheck scripts/*.sh
 
 - **No change-detector tests.** Never write tests that grep a config or source file for a string you just added, or snapshot giant file lists. Every test must fail when the behavior or bugfix under test is reverted.
 - **Test real behavior:** parsing, template rendering, security denylist enforcement (`INSTALLED_THEME_DENIED`), SHA-256 drift classification, snapshot/restore round-trips, and error paths.
-- **Real verification only.** Bare `"tests pass"` in a PR body is rejected by `pr-gate.yml`. State exact commands run, observed results, and (for WM/bar/launcher/keymap/TCC changes) macOS version, chip, display count, and keyboard layout.
 
 ## Commit & PR Hygiene
 
 - **One problem per PR.** Keep diffs focused on the target issue; do not mix unrelated refactors or touch multiple adapters unless the issue explicitly requires it.
-- **PR titles** use Conventional Commits (`feat(wm): ...`, `fix(theme): ...`, `port(launcher): ...`, `sync: ...`, `docs: ...`). Allowed scopes are enforced by `.github/workflows/pr-gate.yml`.
+- **PR titles** use Conventional Commits (`<type>(<optional-scope>): <subject>`). Allowed types: `feat` (new capability), `fix` (bug fix), `port` (upstream Omarchy feature port), `sync` (upstream themes/templates/lockfile sync), `docs` (documentation only), `refactor` (internal restructure), `test` (tests only), `chore` (maintenance/release metadata), `ci` (workflows/linters). Allowed scopes are enforced by `.github/workflows/pr-gate.yml`.
 - **Auto-closing issues:** Link the target issue in the PR body with a GitHub closing keyword — `Closes #<n>` (`close`/`closed`, features & tasks), `Fixes #<n>` (`fix`/`fixed`, bugs), or `Resolves #<n>` (`resolve`/`resolved`, parity/RFCs). All three close the issue with status **`completed`** on merge into `main` (never `not_planned`, which must be closed manually); non-keywords like `Implements #<n>` or `Refs #<n>` only cross-reference without closing.
-- **Go AI Policy (`CONTRIBUTING.md`):** **never** add AI `Co-Authored-By:` trailers or AI commit authors (`pr-gate.yml` rejects them on every commit, including commits pushed onto bot Draft PRs). Write the PR summary by hand and verify every line changed.
-- **Visual proof:** PRs changing themes, bar presets, launcher UI, or defaults must include a screenshot or short recording in `## Screenshots`, or a one-line `No visible change: <reason>`.
+- **Go AI Policy ([go.dev/blog/llm-era](https://go.dev/blog/llm-era)):** AI coding sessions are fine, but the human author reviews and owns every line. **Never** add AI `Co-Authored-By:` trailers or AI commit authors (`pr-gate.yml` rejects them on every commit, including commits pushed onto bot Draft PRs). Write the `## What changes` PR summary by hand and verify every line changed.
+- **Verification proof (`## Verification`):** Bare `"tests pass"` is rejected by `pr-gate.yml`. State exact commands run, observed results, and (for `wm`, `bar`, `launcher`, `keymap`, wallpaper, or TCC changes) macOS version, chip, monitor count, and keyboard layout.
+- **Visual proof (`## Screenshots`):** PRs changing themes, bar presets, launcher UI, or defaults must include a screenshot or short recording in `## Screenshots`, or a one-line `No visible change: <reason>`.

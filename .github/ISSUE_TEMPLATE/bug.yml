@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Remember: `shikkui` is an open source gift, not a product you bought from a vendor.
-        Search open and closed issues first. Bugs inside OmniWM, AeroSpace, Rift, StableBar, Vicinae, or Ghostty belong in their upstream repos unless caused by our adapter.
+        Search open and closed issues first. Bugs inside OmniWM, AeroSpace, Rift, StableBar, Vicinae, or Ghostty belong in their upstream repos unless caused by a shikkui adapter.
         See [Milestones](https://github.com/kovriyich/shikkui/milestones) for planned work and [Honest macOS boundaries](https://github.com/kovriyich/shikkui/blob/main/manual/03-macos-boundaries.md) for SIP-on non-goals.
   - type: textarea
     id: system

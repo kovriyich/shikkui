@@ -124,7 +124,7 @@ jobs:
             echo "::warning::This PR modifies $ADAPTERS adapter packages. Prefer one focused problem per PR."
           fi
 
-          if [[ "$IS_DRAFT" != "true" ]] && printf '%s\n' "$CHANGED" | grep -Eq '^(default/themes/|default/themed-macos/|packages/stablebar-shikkui/|extensions/vicinae-shikkui-menu/|native-helpers/)'; then
+          if [[ "$IS_DRAFT" != "true" ]] && printf '%s\n' "$CHANGED" | grep -Eq '^(default/themes/|default/themed/|default/themed-macos/|packages/stablebar-shikkui/|extensions/vicinae-shikkui-menu/|native-helpers/)'; then
             if ! printf '%s' "$BODY" | grep -Eiq '(!\[|<img|<video|user-attachments/assets|no visible change:[[:space:]]*\S+)'; then
               echo "::warning::UI/theme PR has no screenshot or 'No visible change: <reason>' note."
             fi

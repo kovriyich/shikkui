@@ -1,0 +1,136 @@
+# Shikkui shell surfaces for the Calibrated Obsidian Dark (`shikkui`) theme.
+# Layered chrome, hairline borders, and accent tokens are calibrated to
+# colors.toml; themes may ship this file to pin shell surfaces explicitly.
+
+[bar]
+background       = "#101012"
+background-alpha = 1.0
+text             = "#eeeeee"
+active           = "#fab283"
+scale-with-font  = true
+size-horizontal  = 26
+size-vertical    = 28
+
+[hyprland]
+active-border            = "#fab283"
+active-border-foreground = "#323238"
+
+[controls]
+# Hairline 1px borders: idle, hover/focus, and selected.
+normal-color        = "#eeeeee"
+normal-fill-alpha   = 0.04
+normal-border       = "#222226"
+normal-border-width = 1
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#eeeeee"
+hover-cursor-fill-alpha   = 0.06
+hover-cursor-border       = "#323238"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#eeeeee"
+focus-fill-alpha   = 0.06
+focus-border       = "#323238"
+focus-border-width = 1
+focus-border-alpha = 1.0
+
+selected-color        = "#eeeeee"
+selected-fill-alpha   = 0.16
+selected-border       = "#fab283"
+selected-border-width = 1
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.22
+selection-fill-alpha = 0.35
+
+[spacing]
+scale = 1.0
+scale-with-font = true
+
+[font]
+base-size = 12
+
+[popups]
+background       = "#161619"
+background-alpha = 1.0
+text             = "#eeeeee"
+border           = "#323238"
+border-alpha     = 1.0
+border-width     = 1
+
+[tooltip]
+background       = "#161619"
+background-alpha = 0.97
+text             = "#eeeeee"
+border           = "#323238"
+border-alpha     = 1.0
+
+[notifications]
+background       = "#161619"
+background-alpha = 1.0
+text             = "#eeeeee"
+border           = "#323238"
+border-alpha     = 1.0
+border-width     = 1
+countdown        = "#fab283"
+
+[launcher]
+background                = "#161619"
+background-alpha          = 0.98
+text                      = "#eeeeee"
+border                    = "#323238"
+border-alpha              = 1.0
+scrim                     = "#0b0b0c"
+scrim-alpha               = 0.55
+selected-background       = "#eeeeee"
+selected-background-alpha = 0.08
+selected-text             = "#fab283"
+selected-border           = "#fab283"
+selected-border-alpha     = 0.4
+
+[menu]
+background                = "#161619"
+background-alpha          = 1.0
+text                      = "#eeeeee"
+border                    = "#323238"
+border-alpha              = 1.0
+scrim                     = "#0b0b0c"
+scrim-alpha               = 0.55
+selected-background       = "#eeeeee"
+selected-background-alpha = 0.08
+selected-text             = "#fab283"
+selected-border           = "#fab283"
+selected-border-alpha     = 0.4
+
+[polkit]
+background       = "#161619"
+background-alpha = 1.0
+text             = "#eeeeee"
+text-error       = "#e06c75"
+border           = "#222226"
+border-error     = "#e06c75"
+border-alpha     = 1.0
+scrim            = "#0b0b0c"
+scrim-alpha      = 0.55
+accent           = "#fab283"
+
+[lock]
+background       = "#161619"
+background-alpha = 0.95
+text             = "#eeeeee"
+placeholder      = "#909098"
+text-error       = "#e06c75"
+border           = "#222226"
+border-active    = "#fab283"
+border-error     = "#e06c75"
+border-alpha     = 1.0
+selection        = "#fab283"
+selection-alpha  = 0.35
+
+[image-picker]
+text                    = "#eeeeee"
+selected-border         = "#fab283"
+selected-border-alpha   = 1.0
+unselected-border       = "#eeeeee"
+unselected-border-alpha = 0.28

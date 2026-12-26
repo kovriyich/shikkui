@@ -1,0 +1,15 @@
+# Leading comment
+  # indented comment
+
+mode = "dark" # inline comment after double quotes
+accent = '#7aa2f7' # inline comment after single quotes
+background="#1a1b26"
+foreground =   #c0caf5   
+quoted_spaces = " a b "
+unquoted_spaces =    hello world   
+empty_value =
+bad.key = "#ffffff"
+bad?key = "#000000"
+ok_key = "bad;value"
+ok_key2 = "bad&value"
+after_bad = "#00ff00"

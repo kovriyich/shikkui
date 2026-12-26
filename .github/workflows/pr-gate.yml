@@ -78,12 +78,12 @@ jobs:
             TRAILERS="$(git show -s --format='%(trailers:key=Co-Authored-By,valueonly)' "$sha")"
             if ! printf '%s' "$AUTHOR" | grep -Eq "$BOT_AUTHOR_RE"; then
               if printf '%s' "$AUTHOR" | grep -Eiq "$AI_PATTERN"; then
-                echo "::error::Commit $sha lists an AI tool as author ($AUTHOR). Per CONTRIBUTING.md (Go AI Policy), humans must author and own every commit."
+                echo "::error::Commit $sha lists an AI tool as author ($AUTHOR). Per AGENTS.md (Go AI Policy), humans must author and own every commit."
                 BAD=1
               fi
             fi
             if printf '%s' "$TRAILERS" | grep -Eiq "$AI_PATTERN"; then
-              echo "::error::Commit $sha includes an AI Co-Authored-By trailer. Remove AI co-authors per CONTRIBUTING.md (go.dev/blog/llm-era)."
+              echo "::error::Commit $sha includes an AI Co-Authored-By trailer. Remove AI co-authors per AGENTS.md (go.dev/blog/llm-era)."
               BAD=1
             fi
           done < <(git rev-list "${BASE_SHA}..${HEAD_SHA}")

@@ -235,7 +235,7 @@ func (f *fakeLaunchctl) Load(uid int, plistPath string) error {
 func newTestPaths(t *testing.T) (state.Paths, string) {
 	t.Helper()
 	home := t.TempDir()
-	real, err := filepath.EvalSymlinks(home)
+	resolvedHome, err := filepath.EvalSymlinks(home)
 	if err != nil {
 		t.Fatalf("eval symlinks: %v", err)
 	}
@@ -248,7 +248,7 @@ func newTestPaths(t *testing.T) (state.Paths, string) {
 	if err != nil {
 		t.Fatalf("ResolveUser: %v", err)
 	}
-	return paths, real
+	return paths, resolvedHome
 }
 
 func writeTestFile(t *testing.T, path, content string) {
@@ -671,7 +671,7 @@ func TestLaunchAgentRollbackAndLaunchctlFallbacks(t *testing.T) {
 	paths, home := newTestPaths(t)
 	runner := newFakeRunner(t)
 	runner.lookPaths["brew"] = ""
-	runner.launchctlHandler = func(args []string) CommandResult { return CommandResult{} }
+	runner.launchctlHandler = func(_ []string) CommandResult { return CommandResult{} }
 	manager := NewWithRunner(paths, runner, nil)
 	manager.SetUID(func() int { return 501 })
 	manager.SetClock(func() time.Time { return time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC) })
@@ -723,7 +723,7 @@ func TestLaunchAgentRollbackAndLaunchctlFallbacks(t *testing.T) {
 
 	t.Run("unload already unloaded no fallback", func(t *testing.T) {
 		var calls [][]string
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(name string, args []string, _ []string) (CommandResult, error) {
 			calls = append(calls, append([]string{name}, args...))
 			return CommandResult{ExitCode: 3, Stderr: []byte("Boot-out failed: 3: No such process")}, nil
 		}}
@@ -738,7 +738,7 @@ func TestLaunchAgentRollbackAndLaunchctlFallbacks(t *testing.T) {
 
 	t.Run("unload fallback without -w", func(t *testing.T) {
 		var calls [][]string
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(name string, args []string, _ []string) (CommandResult, error) {
 			calls = append(calls, append([]string{name}, args...))
 			if args[0] == "bootout" {
 				return CommandResult{ExitCode: 1, Stderr: []byte("operation not permitted")}, nil
@@ -759,7 +759,7 @@ func TestLaunchAgentRollbackAndLaunchctlFallbacks(t *testing.T) {
 
 	t.Run("load already loaded no fallback", func(t *testing.T) {
 		var calls [][]string
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(name string, args []string, _ []string) (CommandResult, error) {
 			calls = append(calls, append([]string{name}, args...))
 			return CommandResult{ExitCode: 1, Stderr: []byte("service already loaded")}, nil
 		}}
@@ -774,7 +774,7 @@ func TestLaunchAgentRollbackAndLaunchctlFallbacks(t *testing.T) {
 
 	t.Run("load fallback without -w", func(t *testing.T) {
 		var calls [][]string
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(name string, args []string, _ []string) (CommandResult, error) {
 			calls = append(calls, append([]string{name}, args...))
 			if args[0] == "bootstrap" {
 				return CommandResult{ExitCode: 5, Stderr: []byte("bad bootstrap")}, nil
@@ -1796,7 +1796,7 @@ func TestDistinctDefaultsTargetsSameDomain(t *testing.T) {
 func TestExecLaunchctlFallbackErrorReporting(t *testing.T) {
 	t.Run("unload fallback failure uses fallback output", func(t *testing.T) {
 		calls := 0
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(_ string, args []string, _ []string) (CommandResult, error) {
 			calls++
 			if args[0] == "bootout" {
 				return CommandResult{ExitCode: 1, Stderr: []byte("primary-bootout")}, nil
@@ -1814,7 +1814,7 @@ func TestExecLaunchctlFallbackErrorReporting(t *testing.T) {
 
 	t.Run("unload fallback exec error is wrapped", func(t *testing.T) {
 		calls := 0
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(_ string, args []string, _ []string) (CommandResult, error) {
 			calls++
 			if args[0] == "bootout" {
 				return CommandResult{ExitCode: 1, Stderr: []byte("primary-bootout")}, nil
@@ -1828,7 +1828,7 @@ func TestExecLaunchctlFallbackErrorReporting(t *testing.T) {
 	})
 
 	t.Run("load fallback failure uses fallback output", func(t *testing.T) {
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(_ string, args []string, _ []string) (CommandResult, error) {
 			if args[0] == "bootstrap" {
 				return CommandResult{ExitCode: 1, Stderr: []byte("primary-bootstrap")}, nil
 			}
@@ -1841,7 +1841,7 @@ func TestExecLaunchctlFallbackErrorReporting(t *testing.T) {
 	})
 
 	t.Run("load fallback exec error is wrapped", func(t *testing.T) {
-		r := &scriptRunner{run: func(name string, args []string, env []string) (CommandResult, error) {
+		r := &scriptRunner{run: func(_ string, args []string, _ []string) (CommandResult, error) {
 			if args[0] == "bootstrap" {
 				return CommandResult{ExitCode: 1, Stderr: []byte("primary-bootstrap")}, nil
 			}

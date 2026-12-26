@@ -74,8 +74,8 @@ func TestClassifyHashes(t *testing.T) {
 
 func TestUnifiedDiff(t *testing.T) {
 	old := []byte("line1\nold-value\nline3\n")
-	new := []byte("line1\nnew-value\nline3\n")
-	diff := UnifiedDiff(old, new, "disk/file", "shipped/file")
+	newData := []byte("line1\nnew-value\nline3\n")
+	diff := UnifiedDiff(old, newData, "disk/file", "shipped/file")
 	if !strings.Contains(diff, "--- disk/file") || !strings.Contains(diff, "+++ shipped/file") {
 		t.Fatalf("diff headers missing:\n%s", diff)
 	}

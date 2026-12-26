@@ -1,0 +1,136 @@
+# Shikkui shell surfaces for the Anti-Glare Cool Off-White Light (`shikkui-light`) theme.
+# Layered chrome, hairline borders, and accent tokens are calibrated to
+# colors.toml; themes may ship this file to pin shell surfaces explicitly.
+
+[bar]
+background       = "#e6e6ea"
+background-alpha = 1.0
+text             = "#141418"
+active           = "#d96b27"
+scale-with-font  = true
+size-horizontal  = 26
+size-vertical    = 28
+
+[hyprland]
+active-border            = "#d96b27"
+active-border-foreground = "#b6b6c0"
+
+[controls]
+# Hairline 1px borders: idle, hover/focus, and selected.
+normal-color        = "#141418"
+normal-fill-alpha   = 0.04
+normal-border       = "#d2d2d8"
+normal-border-width = 1
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#141418"
+hover-cursor-fill-alpha   = 0.05
+hover-cursor-border       = "#b6b6c0"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#141418"
+focus-fill-alpha   = 0.05
+focus-border       = "#b6b6c0"
+focus-border-width = 1
+focus-border-alpha = 1.0
+
+selected-color        = "#141418"
+selected-fill-alpha   = 0.12
+selected-border       = "#d96b27"
+selected-border-width = 1
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.16
+selection-fill-alpha = 0.28
+
+[spacing]
+scale = 1.0
+scale-with-font = true
+
+[font]
+base-size = 12
+
+[popups]
+background       = "#f7f7f8"
+background-alpha = 1.0
+text             = "#141418"
+border           = "#d2d2d8"
+border-alpha     = 1.0
+border-width     = 1
+
+[tooltip]
+background       = "#f7f7f8"
+background-alpha = 0.97
+text             = "#141418"
+border           = "#d2d2d8"
+border-alpha     = 1.0
+
+[notifications]
+background       = "#f7f7f8"
+background-alpha = 1.0
+text             = "#141418"
+border           = "#d2d2d8"
+border-alpha     = 1.0
+border-width     = 1
+countdown        = "#d96b27"
+
+[launcher]
+background                = "#f7f7f8"
+background-alpha          = 0.98
+text                      = "#141418"
+border                    = "#d2d2d8"
+border-alpha              = 1.0
+scrim                     = "#141418"
+scrim-alpha               = 0.35
+selected-background       = "#141418"
+selected-background-alpha = 0.08
+selected-text             = "#d96b27"
+selected-border           = "#d96b27"
+selected-border-alpha     = 0.4
+
+[menu]
+background                = "#f7f7f8"
+background-alpha          = 1.0
+text                      = "#141418"
+border                    = "#d2d2d8"
+border-alpha              = 1.0
+scrim                     = "#141418"
+scrim-alpha               = 0.35
+selected-background       = "#141418"
+selected-background-alpha = 0.08
+selected-text             = "#d96b27"
+selected-border           = "#d96b27"
+selected-border-alpha     = 0.4
+
+[polkit]
+background       = "#f7f7f8"
+background-alpha = 1.0
+text             = "#141418"
+text-error       = "#c13742"
+border           = "#d2d2d8"
+border-error     = "#c13742"
+border-alpha     = 1.0
+scrim            = "#141418"
+scrim-alpha      = 0.35
+accent           = "#d96b27"
+
+[lock]
+background       = "#efeff1"
+background-alpha = 0.95
+text             = "#141418"
+placeholder      = "#52525c"
+text-error       = "#c13742"
+border           = "#d2d2d8"
+border-active    = "#d96b27"
+border-error     = "#c13742"
+border-alpha     = 1.0
+selection        = "#d96b27"
+selection-alpha  = 0.28
+
+[image-picker]
+text                    = "#141418"
+selected-border         = "#d96b27"
+selected-border-alpha   = 1.0
+unselected-border       = "#141418"
+unselected-border-alpha = 0.28

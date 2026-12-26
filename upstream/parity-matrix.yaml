@@ -10,6 +10,7 @@ patch_issue_threshold:
 
 buckets:
   direct-sync:
+    protected_themes: ["shikkui", "shikkui-light"]
     paths:
       - "themes/*/{colors.toml,shell.toml,shell.*.toml,preview.png,hardware}"
       - "default/themed/{alacritty.toml,btop.theme,chromium.theme,claude.json,ghostty.conf,helix.toml,herdr-app.json,hermes.yaml,kitty.conf,neovim.lua,obsidian.css,pi.json,t3code.css,t3code.json,vscode-theme.json}.tpl"

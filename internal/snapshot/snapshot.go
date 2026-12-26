@@ -85,6 +85,11 @@ type BrewBaseline struct {
 	Status string `json:"status"`
 }
 
+// WallpaperEntry records the user's pre-install macOS desktop picture path(s).
+type WallpaperEntry struct {
+	Pictures []string `json:"pictures"` // one POSIX path per desktop in System Events order
+}
+
 // Manifest is the schema_version 1 managed-state registry.
 type Manifest struct {
 	SchemaVersion int                 `json:"schema_version"`
@@ -93,6 +98,7 @@ type Manifest struct {
 	LaunchAgents  []LaunchAgentEntry  `json:"launch_agents"`
 	Defaults      []DefaultsEntry     `json:"defaults"`
 	BrewBaseline  *BrewBaseline       `json:"brew_baseline,omitempty"`
+	Wallpaper     *WallpaperEntry     `json:"wallpaper,omitempty"`
 }
 
 // Snapshot is one point-in-time shikkui snapshot.
@@ -148,6 +154,10 @@ func cloneSnapshot(s Snapshot) Snapshot {
 	if s.Manifest.BrewBaseline != nil {
 		b := *s.Manifest.BrewBaseline
 		out.Manifest.BrewBaseline = &b
+	}
+	if s.Manifest.Wallpaper != nil {
+		w := cloneWallpaperEntry(*s.Manifest.Wallpaper)
+		out.Manifest.Wallpaper = &w
 	}
 	return out
 }
